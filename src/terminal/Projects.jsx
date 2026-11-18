@@ -2,6 +2,7 @@ import { useEffect, useState } from "react"
 import Image from "next/image"
 import { ArrowUpRight } from "lucide-react"
 import { projects } from "@/content/projects"
+import LoopVideo from "@/components/LoopVideo"
 import text from "@/content/lang/en.json"
 import s from "./terminal.module.css"
 
@@ -38,6 +39,7 @@ function Preview({ project, onPage }) {
     <article className={s.preview} key={project.slug}>
       <div className={s.previewImage}>
         <Image src={project.image} alt={project.title + " screenshot"} fill sizes="(min-width: 900px) 34vw, 90vw" />
+        {project.loop && <LoopVideo src={project.loop} />}
       </div>
       <h2 className={s.previewTitle}>{project.title}</h2>
       <p className={s.dim}>{text.projects.kinds[project.kind].toLowerCase() + " · " + project.year}</p>

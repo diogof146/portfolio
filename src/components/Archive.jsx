@@ -10,6 +10,7 @@ import { ArrowLeft, ArrowUpRight } from "lucide-react"
 import LanguageSwitch from "@/components/LanguageSwitch"
 import Print from "@/components/Print"
 import InkLayer from "@/components/InkLayer"
+import LoopVideo from "@/components/LoopVideo"
 import MeltPreview from "@/components/MeltPreview"
 import s from "./Archive.module.css"
 
@@ -30,7 +31,7 @@ export default function Archive({ lang, text, nav, rows, kinds, count, span, hom
       return
     }
     meltRef.current.place(event.clientX, event.clientY, true)
-    meltRef.current.show(row.image.src)
+    meltRef.current.show(row.image.src, row.loop)
   }
 
   function follow(event, row) {
@@ -231,6 +232,7 @@ export default function Archive({ lang, text, nav, rows, kinds, count, span, hom
                   <Link className={s.picture} href={row.href} tabIndex={-1} aria-hidden="true" data-cursor={text.archive.page}>
                     <Print src={row.image} sizes="(min-width: 768px) 540px, 90vw">
                       <InkLayer />
+                      {row.loop && <LoopVideo src={row.loop} />}
                     </Print>
                   </Link>
                   <div>

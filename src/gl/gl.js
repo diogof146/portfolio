@@ -106,15 +106,19 @@ export function makeTexture(gl) {
   return texture
 }
 
+export function drawCover(canvas, source, sourceWidth, sourceHeight) {
+  const context = canvas.getContext("2d")
+  const scale = Math.max(canvas.width / sourceWidth, canvas.height / sourceHeight)
+  const drawWidth = sourceWidth * scale
+  const drawHeight = sourceHeight * scale
+  context.drawImage(source, (canvas.width - drawWidth) / 2, (canvas.height - drawHeight) / 2, drawWidth, drawHeight)
+}
+
 function cropToCanvas(image, aspect, width) {
   const canvas = document.createElement("canvas")
   canvas.width = width
   canvas.height = Math.round(width / aspect)
-  const context = canvas.getContext("2d")
-  const scale = Math.max(canvas.width / image.naturalWidth, canvas.height / image.naturalHeight)
-  const drawWidth = image.naturalWidth * scale
-  const drawHeight = image.naturalHeight * scale
-  context.drawImage(image, (canvas.width - drawWidth) / 2, (canvas.height - drawHeight) / 2, drawWidth, drawHeight)
+  drawCover(canvas, image, image.naturalWidth, image.naturalHeight)
   return canvas
 }
 

@@ -1,10 +1,10 @@
-import forsakenelegy2Image from "./images/forsakenelegy2.webp"
-import wanouniImage from "./images/wanouni.webp"
-import neovimImage from "./images/neovim.webp"
-import accImage from "./images/acc.webp"
-import pttImage from "./images/ptt.webp"
+import feLoopImage from "./images/fe-loop.webp"
+import wanoLoopImage from "./images/wano-loop.webp"
+import nvimLoopImage from "./images/nvim-loop.webp"
+import accLoopImage from "./images/acc-loop.webp"
+import pepeLoopImage from "./images/pepe-loop.webp"
 import dotfilesImage from "./images/dotfiles.webp"
-import vivreImage from "./images/vivre.webp"
+import vivreLoopImage from "./images/vivre-loop.webp"
 import portfolioImage from "./images/portfolio.webp"
 import riffheroImage from "./images/riffhero.webp"
 import farmersmarketImage from "./images/farmersmarket.webp"
@@ -18,7 +18,8 @@ export const projects = [
     kind: "game",
     year: 2026,
     stack: ["Unity", "C#", "Blender"],
-    image: forsakenelegy2Image,
+    image: feLoopImage,
+    loop: "/videos/loops/fe.mp4",
     github: "https://github.com/diogof146/forsaken-elegy",
     live: "https://diogof146.itch.io/forsaken-elegy",
     itchId: 4684152,
@@ -31,7 +32,9 @@ export const projects = [
     kind: "web",
     year: 2026,
     stack: ["Figma", "React", "Express.js", "Prisma", "PostgreSQL", "PLY", "FastAPI"],
-    image: wanouniImage,
+    image: wanoLoopImage,
+    loop: "/videos/loops/wano.mp4",
+    video: { src: "/videos/wano.mp4", poster: "/videos/wano.webp" },
     github: "https://github.com/Wano-University/wano-university",
     live: "https://wano-university.vercel.app",
     command: "wano",
@@ -42,7 +45,8 @@ export const projects = [
     kind: "tools",
     year: 2025,
     stack: ["Lua", "Neovim", "Unix"],
-    image: neovimImage,
+    image: nvimLoopImage,
+    loop: "/videos/loops/nvim.mp4",
     github: "https://github.com/diogof146/nvim-config",
     command: "nvim",
   },
@@ -52,7 +56,9 @@ export const projects = [
     kind: "backend",
     year: 2025,
     stack: ["Java", "Spring Boot", "Hibernate", "MySQL", "Spring Security", "JavaFX"],
-    image: accImage,
+    image: accLoopImage,
+    loop: "/videos/loops/acc.mp4",
+    video: { src: "/videos/acc.mp4", poster: "/videos/acc.webp" },
     github: "https://github.com/Animal-Care-UPT/AnimalCareCentre",
     command: "acc",
   },
@@ -63,7 +69,9 @@ export const projects = [
     year: 2025,
     freelance: true,
     stack: ["HTML/CSS", "Bootstrap", "JavaScript"],
-    image: pttImage,
+    image: pepeLoopImage,
+    loop: "/videos/loops/pepe.mp4",
+    video: { src: "/videos/pepe.mp4", poster: "/videos/pepe.webp" },
     github: "https://github.com/diogof146/pepe-tours-travels",
     live: "https://diogof146.github.io/pepe-tours-travels/",
     command: "pepe",
@@ -84,7 +92,9 @@ export const projects = [
     kind: "app",
     year: 2025,
     stack: ["Swift", "AppKit", "macOS"],
-    image: vivreImage,
+    image: vivreLoopImage,
+    loop: "/videos/loops/vivre.mp4",
+    video: { src: "/videos/vivre.mp4", poster: "/videos/vivre.webp" },
     github: "https://github.com/diogof146/vivre-bar",
     command: "vivre",
   },
@@ -147,7 +157,7 @@ export const featured = [
   "wano-university",
   "nvim-config",
   "vivre-bar",
-  "riff-hero",
+  "pepe-tours",
   "animal-care-centre",
 ]
 

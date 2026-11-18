@@ -46,6 +46,7 @@ function buildRows(ordered, lang, text) {
       line: text.items[project.slug].line,
       stack: project.stack,
       image: project.image,
+      loop: project.loop || null,
       github: project.github || null,
       live: project.live || null,
       liveLabel: liveLabel,
