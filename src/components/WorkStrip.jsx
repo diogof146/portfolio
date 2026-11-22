@@ -94,10 +94,13 @@ export default function WorkStrip({ hint, children }) {
       return function () {
         strip.removeEventListener("focusin", showFocused)
         html.style.overscrollBehaviorX = previousOverscroll
+        if (lenis.current) lenis.current.options.gestureOrientation = "vertical"
       }
     })
 
     media.add("(max-width: 1099px)", function () {
+      const scroller = view.current
+      scroller.setAttribute("data-lenis-prevent-horizontal", "")
       const cards = track.current.querySelectorAll("[data-card]")
       const middle = new IntersectionObserver(
         function (entries) {
@@ -115,6 +118,7 @@ export default function WorkStrip({ hint, children }) {
       }
       return function () {
         middle.disconnect()
+        scroller.removeAttribute("data-lenis-prevent-horizontal")
       }
     })
   })
