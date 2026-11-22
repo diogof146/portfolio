@@ -1,3 +1,9 @@
+@property --keyboard {
+  syntax: "<length>";
+  inherits: true;
+  initial-value: 0px;
+}
+
 .terminal {
   --bg0: #04080d;
   --bg1: #0a1219;
@@ -28,6 +34,7 @@
   line-height: 1.55;
   -webkit-font-smoothing: antialiased;
   transform-origin: 50% 50%;
+  transition: --keyboard 0.4s cubic-bezier(0.2, 0.05, 0.15, 1);
 }
 
 .terminal:focus {
@@ -216,7 +223,7 @@
   top: calc(8px + var(--bar) + var(--gap));
   left: var(--gap);
   right: var(--gap);
-  bottom: var(--gap);
+  bottom: calc(var(--gap) + var(--keyboard));
   touch-action: pan-y;
 }
 
@@ -311,7 +318,7 @@
 }
 
 .narrow .areas {
-  bottom: calc(var(--gap) + 44px + env(safe-area-inset-bottom, 0px));
+  bottom: calc(var(--gap) + max(44px + env(safe-area-inset-bottom, 0px), var(--keyboard)));
 }
 
 .tabs {
@@ -350,7 +357,7 @@
   position: absolute;
   z-index: 8;
   left: 50%;
-  top: 50%;
+  top: calc(50% - var(--keyboard) / 2);
   width: min(440px, calc(100% - 24px));
   border: 1.5px solid var(--cyan);
   border-radius: 8px;
@@ -411,6 +418,34 @@
 .shellBlock {
   padding-left: 2ch;
   color: #b7cad6;
+}
+
+.shellBlock p {
+  padding-left: min(var(--hang), 20ch);
+  text-indent: calc(-1 * min(var(--hang), 20ch));
+}
+
+.command {
+  display: inline-block;
+  padding: 0;
+  border: 0;
+  background: none;
+  text-indent: 0;
+  text-decoration: underline;
+  text-decoration-color: var(--faint);
+  text-underline-offset: 0.25em;
+}
+
+.command:hover,
+.command:active {
+  color: var(--cyan);
+  text-decoration-color: var(--cyan);
+}
+
+@media (hover: none), (pointer: coarse) {
+  .menu p {
+    line-height: 2;
+  }
 }
 
 .promptRow {
@@ -1245,6 +1280,10 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
+  .terminal {
+    transition: none;
+  }
+
   .focused,
   .okDot,
   .track i,

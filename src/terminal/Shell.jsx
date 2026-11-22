@@ -15,9 +15,12 @@ import {
   SOCIALS,
 } from "./commands"
 import { GAMES_BY_COMMAND } from "./games"
+import { useTouch } from "./games/touch"
 import s from "./terminal.module.css"
 
 const WELCOME = { type: "out", lines: ["Welcome to diogo.sh: type 'help' to get started."] }
+const COLUMN_MARKS = ["·", "—", ":"]
+const TAKES_ARGUMENT = ["ws", "cat", "open"]
 
 function bullets(list) {
   const lines = []
@@ -33,6 +36,33 @@ function pick(list) {
   return list[Math.floor(Math.random() * list.length)]
 }
 
+function hangOf(line) {
+  let start = 0
+  while (line[start] === " ") start = start + 1
+  if (line[start] === "•") return start + 2
+  const gap = line.indexOf("  ", start)
+  if (gap === -1) return start
+  let value = gap
+  while (line[value] === " ") value = value + 1
+  if (COLUMN_MARKS.includes(line[value])) {
+    value = value + 1
+    while (line[value] === " ") value = value + 1
+  }
+  return value
+}
+
+function commandOf(line) {
+  let start = 0
+  while (line[start] === " ") start = start + 1
+  if (start === 0) return null
+  let end = line.indexOf(" ", start)
+  if (end === -1) end = line.length
+  const word = line.slice(start, end)
+  if (TAKES_ARGUMENT.includes(word)) return null
+  if (!COMPLETABLE.includes(word) && !PROJECT_COMMANDS[word]) return null
+  return { word: word, start: start, end: end }
+}
+
 function Prompt() {
   return (
     <>
@@ -41,7 +71,30 @@ function Prompt() {
   )
 }
 
-function Entry({ entry }) {
+function Line({ line, menu, onRun }) {
+  if (!line) return " "
+  let command = null
+  if (menu) command = commandOf(line)
+  if (!command) return line
+  return (
+    <>
+      {line.slice(0, command.start)}
+      <button
+        type="button"
+        className={s.command}
+        tabIndex={-1}
+        onClick={function (event) {
+          onRun(command.word, event)
+        }}
+      >
+        {command.word}
+      </button>
+      {line.slice(command.end)}
+    </>
+  )
+}
+
+function Entry({ entry, onRun }) {
   if (entry.type === "in") {
     return (
       <p className={s.shellIn}>
@@ -49,10 +102,16 @@ function Entry({ entry }) {
       </p>
     )
   }
+  let className = s.shellBlock
+  if (entry.menu) className = className + " " + s.menu
   return (
-    <div className={s.shellBlock}>
+    <div className={className}>
       {entry.lines.map(function (line, index) {
-        return <p key={index}>{line || " "}</p>
+        return (
+          <p key={index} style={{ "--hang": hangOf(line) + "ch" }}>
+            <Line line={line} menu={entry.menu} onRun={onRun} />
+          </p>
+        )
       })}
     </div>
   )
@@ -65,27 +124,45 @@ export default function Shell({ active, wm }) {
   const past = useRef([])
   const cursor = useRef(-1)
   const input = useRef(null)
-  const bottom = useRef(null)
+  const output = useRef(null)
+  const touch = useTouch()
 
   useEffect(
     function () {
       if (game) return
-      if (active) input.current.focus({ preventScroll: true })
-      else if (document.activeElement === input.current) input.current.blur()
+      if (active && !touch) input.current.focus({ preventScroll: true })
+      else if (!active && document.activeElement === input.current) input.current.blur()
     },
-    [active, game],
+    [active, game, touch],
   )
 
   useEffect(
     function () {
-      bottom.current.scrollIntoView({ block: "end" })
+      output.current.scrollTop = output.current.scrollHeight
     },
     [log, game],
   )
 
+  useEffect(function () {
+    const box = output.current
+    const watcher = new ResizeObserver(function () {
+      box.scrollTop = box.scrollHeight
+    })
+    watcher.observe(box)
+    return function () {
+      watcher.disconnect()
+    }
+  }, [])
+
   function print(lines) {
     setLog(function (current) {
       return current.concat({ type: "out", lines: lines })
+    })
+  }
+
+  function printMenu(lines) {
+    setLog(function (current) {
+      return current.concat({ type: "out", lines: lines, menu: true })
     })
   }
 
@@ -98,7 +175,7 @@ export default function Shell({ active, wm }) {
     if (file === "about.txt") return print(ABOUT)
     if (file === "hobbies.txt") return print(bullets(HOBBIES))
     if (file === "music.txt") return print(MUSIC)
-    if (file === "projects.txt") return print(PROJECTS_LIST)
+    if (file === "projects.txt") return printMenu(PROJECTS_LIST)
     if (file === ".secret") return print(["try: fflogs or the best club in the world"])
     if (file === ".env") return print(["DATABASE_URL=nice_try", "SECRET_KEY=no", "ADMIN_PASS=lol"])
     if (file === undefined) return print(["usage: cat <file>"])
@@ -140,7 +217,7 @@ export default function Shell({ active, wm }) {
       case "":
         return
       case "help":
-        return print(HELP)
+        return printMenu(HELP)
       case "info":
         return print(INFO)
       case "windows":
@@ -172,7 +249,7 @@ export default function Shell({ active, wm }) {
       case "music":
         return print(MUSIC)
       case "games":
-        return print(GAMES)
+        return printMenu(GAMES)
       case "clear":
         return setLog([])
       case "cat":
@@ -195,7 +272,7 @@ export default function Shell({ active, wm }) {
       case "uname":
         return print(["diogo.sh 1.0.0 (porto) 2026"])
       case "socials":
-        return print([
+        return printMenu([
           "socials — type the command to open:",
           "",
           "  instagram  —  instagram.com/diogof146",
@@ -264,6 +341,12 @@ export default function Shell({ active, wm }) {
     else if (matches.length > 1 && typed) print([matches.join("  ")])
   }
 
+  function tapCommand(command, event) {
+    if (touch) event.stopPropagation()
+    if (game) return
+    run(command)
+  }
+
   function keyDown(event) {
     if (event.key === "Enter") {
       run(value)
@@ -292,15 +375,14 @@ export default function Shell({ active, wm }) {
         if (!game) input.current.focus({ preventScroll: true })
       }}
     >
-      <div className={s.shellOut} data-no-swipe>
+      <div ref={output} className={s.shellOut} data-no-swipe>
         {log.map(function (entry, index) {
-          return <Entry key={index} entry={entry} />
+          return <Entry key={index} entry={entry} onRun={tapCommand} />
         })}
         {playing}
-        <div ref={bottom} />
       </div>
       {!game && (
-        <label className={s.promptRow}>
+        <div className={s.promptRow}>
           <Prompt />
           <input
             ref={input}
@@ -312,11 +394,12 @@ export default function Shell({ active, wm }) {
             onKeyDown={keyDown}
             placeholder="type a command…"
             autoComplete="off"
+            autoCorrect="off"
             autoCapitalize="off"
             spellCheck={false}
             aria-label="Shell command"
           />
-        </label>
+        </div>
       )}
     </div>
   )

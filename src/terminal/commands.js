@@ -29,14 +29,14 @@ for (const project of projects) {
 
 export const GAMES = [
   "available games:",
-  "  rps       — rock paper scissors (r/p/s keys)",
+  "  rps       — rock paper scissors",
   "  guess     — guess the number (1-100)",
-  "  dino      — dino jump game (space/↑ to jump)",
-  "  snake     — snake (arrows or wasd)",
-  "  mines     — minesweeper (arrows, space to dig, f to flag)",
+  "  dino      — dino jump game",
+  "  snake     — classic snake",
+  "  mines     — minesweeper",
   "  hangman   — hangman, One Piece edition",
   "  typing    — typing test against the clock",
-  "  2048      — slide and merge (arrows or wasd)",
+  "  2048      — slide and merge",
 ]
 
 export const HELP = [

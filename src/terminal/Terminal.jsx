@@ -26,8 +26,12 @@ gsap.registerPlugin(useGSAP)
 
 const GAP = 10
 const NARROW = "(max-width: 899px)"
+const KEYBOARD = 150
+const TAP = 10
 const TYPING = "input, textarea, [contenteditable]"
 const INTERACTIVE = "a, button, input, textarea, select, label"
+
+let keyboardHeight = 0
 
 const BOOT = [
   { ok: true, text: "Started Session 1 of User diogo." },
@@ -191,6 +195,69 @@ export default function Terminal({ boot: withBoot, onExit }) {
     }
   }, [])
 
+  useEffect(function () {
+    const view = window.visualViewport
+    const element = root.current
+    let touch = null
+    let check = 0
+
+    function cover(height) {
+      element.style.setProperty("--keyboard", height + "px")
+    }
+
+    function fit() {
+      const hidden = Math.max(0, document.documentElement.clientHeight - view.offsetTop - view.height)
+      element.style.top = view.offsetTop + "px"
+      cover(hidden)
+      if (hidden > KEYBOARD && view.scale === 1) keyboardHeight = hidden
+    }
+
+    function expect(height) {
+      clearTimeout(check)
+      cover(height)
+      if (height > 0) check = setTimeout(fit, 1000)
+    }
+
+    function focusIn(event) {
+      if (!isTyping(event.target)) expect(0)
+      else if (keyboardHeight > 0) expect(keyboardHeight)
+    }
+
+    function focusOut(event) {
+      if (event.relatedTarget === null) expect(0)
+    }
+
+    function touchStart(event) {
+      touch = { x: event.changedTouches[0].clientX, y: event.changedTouches[0].clientY }
+    }
+
+    function touchEnd(event) {
+      const field = event.target.closest(TYPING)
+      if (field === null || field === document.activeElement || touch === null) return
+      const end = event.changedTouches[0]
+      if (Math.hypot(end.clientX - touch.x, end.clientY - touch.y) > TAP) return
+      event.preventDefault()
+      field.focus({ preventScroll: true })
+    }
+
+    fit()
+    view.addEventListener("resize", fit)
+    view.addEventListener("scroll", fit)
+    element.addEventListener("focusin", focusIn)
+    element.addEventListener("focusout", focusOut)
+    element.addEventListener("touchstart", touchStart, { passive: true })
+    element.addEventListener("touchend", touchEnd)
+    return function () {
+      clearTimeout(check)
+      view.removeEventListener("resize", fit)
+      view.removeEventListener("scroll", fit)
+      element.removeEventListener("focusin", focusIn)
+      element.removeEventListener("focusout", focusOut)
+      element.removeEventListener("touchstart", touchStart)
+      element.removeEventListener("touchend", touchEnd)
+    }
+  }, [])
+
   const layout = useCallback(
     function (animate) {
       for (let i = 0; i < SPACES.length; i++) {
@@ -229,7 +296,7 @@ export default function Terminal({ boot: withBoot, onExit }) {
       const observer = new ResizeObserver(function () {
         layout(false)
       })
-      observer.observe(root.current)
+      for (const area of areas.current) observer.observe(area)
       return function () {
         observer.disconnect()
       }
