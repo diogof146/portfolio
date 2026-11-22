@@ -1,10 +1,12 @@
-import { useState } from "react"
+import { useRef, useState } from "react"
 import Frame from "./Frame"
+import { useTouch } from "./touch"
 import s from "../terminal.module.css"
 
 const WIDTH = 12
 const HEIGHT = 9
 const MINES = 15
+const HOLD = 400
 const CELLS = WIDTH * HEIGHT
 const NUMBER_COLOURS = [s.dim, s.cyan, s.green, s.amber, s.violet, s.red, s.red, s.red, s.red]
 
@@ -127,6 +129,40 @@ function Square({ game, index }) {
 
 export default function Mines({ onQuit }) {
   const [game, setGame] = useState(newGame)
+  const touch = useTouch()
+  const pointer = useRef("mouse")
+  const hold = useRef(null)
+  const held = useRef(false)
+
+  function restart() {
+    setGame(newGame())
+  }
+
+  function press(event, index) {
+    pointer.current = event.pointerType
+    held.current = false
+    if (event.pointerType === "mouse") return
+    hold.current = setTimeout(function () {
+      held.current = true
+      setGame(function (current) {
+        return flag(current, index)
+      })
+    }, HOLD)
+  }
+
+  function release() {
+    clearTimeout(hold.current)
+  }
+
+  function dig(index) {
+    if (held.current) return
+    setGame(reveal(game, index))
+  }
+
+  function menu(event, index) {
+    event.preventDefault()
+    if (pointer.current === "mouse") setGame(flag(game, index))
+  }
 
   function onKey(event) {
     const delta = MOVES[event.key]
@@ -139,13 +175,16 @@ export default function Mines({ onQuit }) {
     } else if (event.key === "f") {
       setGame(flag(game, game.cursor))
     } else if (event.key === "r") {
-      setGame(newGame())
+      restart()
     }
   }
 
+  let again = "r"
+  if (touch) again = "tap"
+
   let status = "mines: " + flagsLeft(game)
-  if (game.over === "won") status = "cleared! · r for a new board"
-  if (game.over === "lost") status = "boom. · r for a new board"
+  if (game.over === "won") status = "cleared! · " + again + " for a new board"
+  if (game.over === "lost") status = "boom. · " + again + " for a new board"
 
   const rows = []
   for (let y = 0; y < HEIGHT; y++) {
@@ -158,12 +197,16 @@ export default function Mines({ onQuit }) {
         <span
           key={x}
           className={className}
+          onPointerDown={function (event) {
+            press(event, index)
+          }}
+          onPointerUp={release}
+          onPointerCancel={release}
           onClick={function () {
-            setGame(reveal(game, index))
+            dig(index)
           }}
           onContextMenu={function (event) {
-            event.preventDefault()
-            setGame(flag(game, index))
+            menu(event, index)
           }}
         >
           <Square game={game} index={index} />
@@ -174,8 +217,16 @@ export default function Mines({ onQuit }) {
   }
 
   return (
-    <Frame title="MINES · arrows to move, space to dig, f to flag" status={status} onKey={onKey} onQuit={onQuit}>
-      <div className={s.grid}>{rows}</div>
+    <Frame
+      title="MINES · arrows to move, space to dig, f to flag"
+      touchTitle="MINES · tap to dig, hold to flag"
+      status={status}
+      over={game.over !== null}
+      onKey={onKey}
+      onRestart={restart}
+      onQuit={onQuit}
+    >
+      <div className={s.grid + " " + s.minefield}>{rows}</div>
     </Frame>
   )
 }

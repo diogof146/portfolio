@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react"
 import Frame from "./Frame"
+import { useTouch } from "./touch"
 import s from "../terminal.module.css"
 
 const WIDTH = 24
@@ -17,6 +18,8 @@ const DIRECTIONS = {
   ArrowRight: { x: 1, y: 0 },
   d: { x: 1, y: 0 },
 }
+
+const SWIPES = { up: DIRECTIONS.ArrowUp, down: DIRECTIONS.ArrowDown, left: DIRECTIONS.ArrowLeft, right: DIRECTIONS.ArrowRight }
 
 function same(a, b) {
   return a.x === b.x && a.y === b.y
@@ -86,6 +89,7 @@ function Cell({ game, x, y }) {
 
 export default function Snake({ onQuit }) {
   const [game, setGame] = useState(newGame)
+  const touch = useTouch()
 
   useEffect(
     function () {
@@ -100,20 +104,35 @@ export default function Snake({ onQuit }) {
     [game],
   )
 
+  function steer(wanted) {
+    setGame(function (current) {
+      return turn(current, wanted)
+    })
+  }
+
+  function restart() {
+    setGame(newGame())
+  }
+
   function onKey(event) {
     const wanted = DIRECTIONS[event.key]
     if (wanted) {
       event.preventDefault()
-      setGame(function (current) {
-        return turn(current, wanted)
-      })
+      steer(wanted)
     } else if (event.key === "r") {
-      setGame(newGame())
+      restart()
     }
   }
 
+  function onSwipe(direction) {
+    steer(SWIPES[direction])
+  }
+
+  let again = "r"
+  if (touch) again = "tap"
+
   let status = "score: " + game.score
-  if (game.dead) status = "game over! score: " + game.score + " · r to restart"
+  if (game.dead) status = "game over! score: " + game.score + " · " + again + " to restart"
 
   const rows = []
   for (let y = 0; y < HEIGHT; y++) {
@@ -123,7 +142,16 @@ export default function Snake({ onQuit }) {
   }
 
   return (
-    <Frame title="SNAKE · arrows or wasd" status={status} onKey={onKey} onQuit={onQuit}>
+    <Frame
+      title="SNAKE · arrows or wasd"
+      touchTitle="SNAKE · swipe to turn"
+      status={status}
+      over={game.dead}
+      onKey={onKey}
+      onSwipe={onSwipe}
+      onRestart={restart}
+      onQuit={onQuit}
+    >
       <div className={s.grid}>{rows}</div>
     </Frame>
   )

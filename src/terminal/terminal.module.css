@@ -451,11 +451,50 @@
   border: 1px solid var(--faint);
   border-radius: 6px;
   cursor: default;
+  container-type: inline-size;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
 }
 
 .game:focus-within {
   border-color: var(--cyan);
   outline: none;
+}
+
+.gestures {
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+}
+
+.gameHead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.gameButton {
+  flex: none;
+  min-height: 36px;
+  padding: 0 12px;
+  border: 1px solid var(--line);
+  border-radius: 5px;
+  background: var(--bg2);
+  color: var(--fg);
+  font-size: 12px;
+}
+
+.gameButton:active {
+  background: var(--bg3);
+}
+
+.choices {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 6px;
+  margin: 4px 0;
 }
 
 .gameAway {
@@ -476,12 +515,12 @@
 }
 
 .board {
-  font-size: 11px;
+  font-size: min(11px, 100cqw / 32);
   color: var(--cyan);
 }
 
 .grid {
-  font-size: 15px;
+  font-size: min(15px, 100cqw / 24);
   letter-spacing: 0.35em;
 }
 
@@ -495,6 +534,30 @@
 .cursorCell {
   background: var(--bg3);
   outline: 1px solid var(--cyan);
+}
+
+@media (hover: none), (pointer: coarse) {
+  .minefield {
+    user-select: none;
+    -webkit-user-select: none;
+    -webkit-touch-callout: none;
+  }
+
+  .minefield > div {
+    display: flex;
+  }
+
+  .minefield .cell {
+    flex: 1;
+    max-width: 2em;
+    letter-spacing: 0;
+    line-height: 1.8;
+  }
+
+  .minefield .cursorCell {
+    background: none;
+    outline: none;
+  }
 }
 
 .tile {
@@ -517,10 +580,44 @@
   letter-spacing: 0.08em;
 }
 
+.letters {
+  display: grid;
+  grid-template-columns: repeat(9, minmax(0, 1fr));
+  gap: 4px;
+  margin-top: 8px;
+}
+
+.letter {
+  padding: 0;
+  font-size: 14px;
+}
+
+.used {
+  border-color: transparent;
+  background: none;
+  color: var(--faint);
+}
+
+.typingBox {
+  position: relative;
+}
+
 .typingText {
   max-width: 62ch;
   font-size: 15px;
   line-height: 1.7;
+}
+
+.typingField {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  padding: 0;
+  border: 0;
+  font-size: 16px;
+  opacity: 0;
+  cursor: default;
 }
 
 .typingCursor {

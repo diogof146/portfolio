@@ -1,5 +1,6 @@
 import { useState } from "react"
 import Frame from "./Frame"
+import { useTouch } from "./touch"
 import s from "../terminal.module.css"
 
 const KEYS = { r: "rock", p: "paper", s: "scissors" }
@@ -23,16 +24,41 @@ function scoreOf(rounds) {
 
 export default function Rps({ onQuit }) {
   const [rounds, setRounds] = useState([])
+  const touch = useTouch()
+
+  function choose(player) {
+    setRounds(rounds.concat(play(player)))
+  }
 
   function onKey(event) {
     const player = KEYS[event.key]
     if (!player) return
-    setRounds(rounds.concat(play(player)))
+    choose(player)
   }
 
+  const choices = []
+  for (const name of NAMES) {
+    choices.push(
+      <button
+        key={name}
+        type="button"
+        className={s.gameButton}
+        onClick={function () {
+          choose(name)
+        }}
+      >
+        {name}
+      </button>,
+    )
+  }
+
+  let hint = "press r, p or s to play"
+  if (touch) hint = "pick one to play"
+
   return (
-    <Frame title="RPS · r = rock, p = paper, s = scissors" status={scoreOf(rounds)} onKey={onKey} onQuit={onQuit}>
-      {rounds.length === 0 && <p className={s.dim}>press r, p or s to play</p>}
+    <Frame title="RPS · r = rock, p = paper, s = scissors" touchTitle="RPS" status={scoreOf(rounds)} onKey={onKey} onQuit={onQuit}>
+      {touch && <div className={s.choices}>{choices}</div>}
+      {rounds.length === 0 && <p className={s.dim}>{hint}</p>}
       {rounds.map(function (round, index) {
         return (
           <p key={index} className={COLOURS[round.result]}>

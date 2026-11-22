@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react"
 import Frame from "./Frame"
+import { useTouch } from "./touch"
 import s from "../terminal.module.css"
 
 const WIDTH = 50
@@ -57,6 +58,7 @@ function draw(game) {
 
 export default function Dino({ onQuit }) {
   const [game, setGame] = useState(newGame)
+  const touch = useTouch()
 
   useEffect(function () {
     const timer = setInterval(function () {
@@ -67,23 +69,43 @@ export default function Dino({ onQuit }) {
     }
   }, [])
 
+  function jump() {
+    setGame(function (current) {
+      if (current.dead || current.height > 0) return current
+      return { ...current, velocity: 3 }
+    })
+  }
+
+  function restart() {
+    setGame(newGame())
+  }
+
   function onKey(event) {
     if (event.key === " " || event.key === "ArrowUp") {
       event.preventDefault()
-      setGame(function (current) {
-        if (current.dead || current.height > 0) return current
-        return { ...current, velocity: 3 }
-      })
+      jump()
     } else if (event.key === "r") {
-      setGame(newGame())
+      restart()
     }
   }
 
+  let again = "r"
+  if (touch) again = "tap"
+
   let status = "score: " + game.score
-  if (game.dead) status = "game over! score: " + game.score + " · r to restart"
+  if (game.dead) status = "game over! score: " + game.score + " · " + again + " to restart"
 
   return (
-    <Frame title="DINO · space or ↑ to jump" status={status} onKey={onKey} onQuit={onQuit}>
+    <Frame
+      title="DINO · space or ↑ to jump"
+      touchTitle="DINO · tap to jump"
+      status={status}
+      over={game.dead}
+      onKey={onKey}
+      onPress={jump}
+      onRestart={restart}
+      onQuit={onQuit}
+    >
       <pre className={s.board}>{draw(game)}</pre>
     </Frame>
   )

@@ -1,5 +1,6 @@
 import { useState } from "react"
 import Frame from "./Frame"
+import { useTouch } from "./touch"
 import s from "../terminal.module.css"
 
 const SIZE = 4
@@ -112,22 +113,34 @@ function Tile({ value }) {
 
 export default function Twenty48({ onQuit }) {
   const [game, setGame] = useState(newGame)
+  const touch = useTouch()
   const over = !canMove(game.board)
   const won = game.board.includes(GOAL)
+
+  function slide(direction) {
+    if (!over) setGame(play(game, direction))
+  }
+
+  function restart() {
+    setGame(newGame())
+  }
 
   function onKey(event) {
     const direction = DIRECTIONS[event.key]
     if (direction) {
       event.preventDefault()
-      if (!over) setGame(play(game, direction))
+      slide(direction)
     } else if (event.key === "r") {
-      setGame(newGame())
+      restart()
     }
   }
 
+  let again = "r"
+  if (touch) again = "tap"
+
   let status = "score: " + game.score
   if (won) status = status + " · 2048! keep going"
-  if (over) status = "no moves left · score: " + game.score + " · r to restart"
+  if (over) status = "no moves left · score: " + game.score + " · " + again + " to restart"
 
   const rows = []
   for (let y = 0; y < SIZE; y++) {
@@ -137,7 +150,16 @@ export default function Twenty48({ onQuit }) {
   }
 
   return (
-    <Frame title="2048 · arrows or wasd" status={status} onKey={onKey} onQuit={onQuit}>
+    <Frame
+      title="2048 · arrows or wasd"
+      touchTitle="2048 · swipe to slide"
+      status={status}
+      over={over}
+      onKey={onKey}
+      onSwipe={slide}
+      onRestart={restart}
+      onQuit={onQuit}
+    >
       <div className={s.grid}>{rows}</div>
     </Frame>
   )
