@@ -20,6 +20,7 @@ export const projects = [
     stack: ["Unity", "C#", "Blender"],
     image: feLoopImage,
     loop: "/videos/loops/fe.mp4",
+    video: { src: "/videos/fe.mp4", poster: "/videos/fe.webp", sound: true },
     github: "https://github.com/diogof146/forsaken-elegy",
     live: "https://diogof146.itch.io/forsaken-elegy",
     itchId: 4684152,

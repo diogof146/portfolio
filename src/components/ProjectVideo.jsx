@@ -1,11 +1,23 @@
 "use client"
 
-import { useEffect, useRef } from "react"
+import { useEffect, useRef, useState } from "react"
+import { Volume2, VolumeX } from "lucide-react"
 import s from "./ProjectVideo.module.css"
 
-export default function ProjectVideo({ src, poster, label }) {
+export default function ProjectVideo({ src, poster, label, sound, soundOn, soundOff }) {
   const video = useRef(null)
   const held = useRef(false)
+  const [muted, setMuted] = useState(true)
+
+  function toggleSound() {
+    const element = video.current
+    element.muted = !muted
+    setMuted(!muted)
+    if (muted && element.paused) {
+      held.current = false
+      element.play().catch(function () {})
+    }
+  }
 
   function toggle() {
     const element = video.current
@@ -60,7 +72,7 @@ export default function ProjectVideo({ src, poster, label }) {
     }
   }, [])
 
-  return (
+  const player = (
     <video
       ref={video}
       className={s.video}
@@ -76,5 +88,24 @@ export default function ProjectVideo({ src, poster, label }) {
       playsInline
       preload="metadata"
     />
+  )
+
+  if (!sound) return player
+
+  let soundLabel = soundOn
+  let SoundIcon = VolumeX
+  if (!muted) {
+    soundLabel = soundOff
+    SoundIcon = Volume2
+  }
+
+  return (
+    <div className={s.frame}>
+      {player}
+      <button type="button" className={"mono " + s.sound} onClick={toggleSound} aria-pressed={!muted}>
+        <SoundIcon size={14} aria-hidden="true" />
+        {soundLabel}
+      </button>
+    </div>
   )
 }

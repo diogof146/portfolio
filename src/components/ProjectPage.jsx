@@ -50,7 +50,14 @@ export default function ProjectPage({ lang, project, text, nav, position, total,
 
       <div className={s.hero}>
         {project.video ? (
-          <ProjectVideo src={project.video.src} poster={project.video.poster} label={project.title} />
+          <ProjectVideo
+            src={project.video.src}
+            poster={project.video.poster}
+            label={project.title}
+            sound={project.video.sound}
+            soundOn={page.soundOn}
+            soundOff={page.soundOff}
+          />
         ) : (
           <Print src={project.image} alt={project.title} sizes="(min-width: 1200px) 1140px, 100vw" preload>
             <InkLayer scrub />

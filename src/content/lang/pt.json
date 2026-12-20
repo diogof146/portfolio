@@ -665,7 +665,9 @@
         "linux": "Linux"
       },
       "next": "Próximo projeto",
-      "tbw": "Por escrever"
+      "tbw": "Por escrever",
+      "soundOn": "Ligar o som",
+      "soundOff": "Desligar o som"
     }
   },
   "about": {
