@@ -260,5 +260,42 @@ export default function ContactMotion() {
     [lenis],
   )
 
+  useEffect(
+    function () {
+      if (!lenis || window.location.hash !== "#contact") return
+
+      let quiet = null
+      const limit = setTimeout(arrive, 3000)
+      const observer = new ResizeObserver(function () {
+        clearTimeout(quiet)
+        quiet = setTimeout(arrive, 300)
+      })
+      observer.observe(document.body)
+      window.addEventListener("wheel", stop, { passive: true })
+      window.addEventListener("touchstart", stop, { passive: true })
+
+      function stop() {
+        observer.disconnect()
+        clearTimeout(quiet)
+        clearTimeout(limit)
+        window.removeEventListener("wheel", stop)
+        window.removeEventListener("touchstart", stop)
+      }
+
+      function arrive() {
+        stop()
+        ScrollTrigger.refresh()
+        if (pin.current) {
+          goToContact(lenis, pin.current)
+        } else {
+          lenis.scrollTo("#contact", { immediate: true })
+        }
+      }
+
+      return stop
+    },
+    [lenis],
+  )
+
   return null
 }
