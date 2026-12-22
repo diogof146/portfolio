@@ -1,6 +1,16 @@
 import { NextResponse } from 'next/server';
 import { getDownloadUrl } from '@/lib/itch';
 import { allowed } from '@/lib/limit';
+import { projects } from '@/content/projects';
+
+function isOffered(gameId, platform) {
+  for (const project of projects) {
+    if (project.itchId && String(project.itchId) === gameId) {
+      return project.platforms.includes(platform);
+    }
+  }
+  return false;
+}
 
 export async function GET(request) {
   if (!(await allowed('itch'))) {
@@ -10,6 +20,10 @@ export async function GET(request) {
   const { searchParams } = new URL(request.url);
   const gameId = searchParams.get('gameId');
   const platform = searchParams.get('platform');
+
+  if (!isOffered(gameId, platform)) {
+    return NextResponse.json({ error: 'No such download' }, { status: 404 });
+  }
 
   try {
     const downloadUrl = await getDownloadUrl(gameId, platform);

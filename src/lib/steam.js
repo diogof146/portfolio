@@ -6,7 +6,7 @@ const KEY = process.env.STEAM_API_KEY;
 const STEAM_ID = process.env.STEAM_ID;
 
 async function steam(url) {
-  const res = await fetch(url);
+  const res = await fetch(url, { signal: AbortSignal.timeout(4000) });
   if (!res.ok) {
     throw new Error("Steam: " + res.status);
   }
@@ -72,13 +72,19 @@ export async function getLastPlayedGame() {
   }
 }
 
+async function fetchPlayingNow() {
+  "use cache";
+  cacheLife({ stale: 30, revalidate: 20, expire: 120 });
+  const data = await steam(API + "/ISteamUser/GetPlayerSummaries/v0002/?key=" + KEY + "&steamids=" + STEAM_ID);
+  const player = data.response.players[0];
+  if (!player || !player.gameextrainfo) return null;
+  return toGame(player.gameid, player.gameextrainfo);
+}
+
 export async function getPlayingNow() {
   await connection();
   try {
-    const data = await steam(API + "/ISteamUser/GetPlayerSummaries/v0002/?key=" + KEY + "&steamids=" + STEAM_ID);
-    const player = data.response.players[0];
-    if (!player || !player.gameextrainfo) return null;
-    return toGame(player.gameid, player.gameextrainfo);
+    return await fetchPlayingNow();
   } catch (error) {
     console.error("error fetching what's being played on Steam:", error);
     return null;

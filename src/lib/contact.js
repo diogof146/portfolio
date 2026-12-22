@@ -12,7 +12,10 @@ function readField(formData, name) {
   if (typeof value !== "string") {
     return "";
   }
-  return value.trim();
+  if (name === "message") {
+    return value.trim();
+  }
+  return value.replace(/\p{Cc}+/gu, " ").trim();
 }
 
 function looksLikeEmail(email) {
@@ -21,7 +24,7 @@ function looksLikeEmail(email) {
   if (at < 1 || dot < at + 2 || dot === email.length - 1) {
     return false;
   }
-  return !email.includes(" ");
+  return !/[\s,;<>"]/.test(email);
 }
 
 function problemWith(fields) {
@@ -60,10 +63,10 @@ export async function sendMessage(previous, formData) {
     return { status: "error", reason: "limited", values: fields };
   }
 
-  const sender = fields.name.replaceAll("<", "").replaceAll(">", "").replaceAll('"', "");
+  const sender = fields.name.replaceAll("<", "").replaceAll(">", "").replaceAll('"', "").replaceAll("\\", "");
   try {
     const result = await resend.emails.send({
-      from: sender + " <contact@diogof146.com>",
+      from: '"' + sender + '" <contact@diogof146.com>',
       to: process.env.EMAIL,
       replyTo: fields.email,
       subject: fields.subject,

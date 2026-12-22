@@ -5,6 +5,7 @@ const client_id = process.env.SPOTIFY_CLIENT_ID;
 const client_secret = process.env.SPOTIFY_CLIENT_SECRET;
 const refresh_token = process.env.SPOTIFY_REFRESH_TOKEN;
 const basic = Buffer.from(`${client_id}:${client_secret}`).toString("base64");
+const PATIENCE = 4000;
 let token = null;
 let tokenExpiresAt = 0;
 
@@ -21,6 +22,7 @@ const getAccessToken = async () => {
       grant_type: "refresh_token",
       refresh_token,
     }),
+    signal: AbortSignal.timeout(PATIENCE),
   });
 
   if (!response.ok) {
@@ -37,19 +39,26 @@ async function spotify(path) {
   const accessToken = await getAccessToken();
   const res = await fetch(`https://api.spotify.com/v1${path}`, {
     headers: { Authorization: `Bearer ${accessToken}`, },
+    signal: AbortSignal.timeout(PATIENCE),
   });
   if (res.status === 204) { return null; }
   if (!res.ok) { throw new Error("Spotify " + path + ": " + res.status); }
   return await res.json();
 }
 
+async function fetchNowPlaying() {
+  "use cache";
+  cacheLife({ stale: 30, revalidate: 20, expire: 120 });
+  const data = await spotify("/me/player/currently-playing");
+  if (data === null) return null;
+  if (!data.is_playing || data.currently_playing_type !== "track") return null;
+  return toTrack(data.item);
+}
+
 export async function getNowPlaying() {
   await connection();
   try {
-    const data = await spotify("/me/player/currently-playing");
-    if (data === null) return null;
-    if (!data.is_playing || data.currently_playing_type !== "track") return null;
-    return toTrack(data.item);
+    return await fetchNowPlaying();
   } catch (error) {
     console.error("error fetching now playing:", error);
     return null;
