@@ -8,7 +8,7 @@
   grid-template-columns: minmax(0, 1fr);
   place-items: center;
   min-height: var(--screen);
-  overflow: hidden;
+  overflow: clip;
   padding: clamp(56px, calc(var(--screen) * 0.09), 110px) var(--pad) calc(clamp(56px, calc(var(--screen) * 0.09), 110px) + 44px);
 }
 
@@ -43,8 +43,13 @@
 }
 
 .tileImage {
+  width: 100%;
+  height: 100%;
   object-fit: cover;
-  filter: url(#duotone);
+}
+
+.banner {
+  display: none;
 }
 
 .shade {
@@ -74,6 +79,14 @@
   background: rgba(7, 21, 33, 0.84);
   -webkit-backdrop-filter: blur(6px);
   backdrop-filter: blur(6px);
+}
+
+@media (pointer: coarse) {
+  .cardBack {
+    background: rgba(7, 21, 33, 0.9);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
 }
 
 .head {
@@ -125,16 +138,72 @@
 }
 
 @media (max-width: 767px) {
+  .stage {
+    --above: calc(var(--screen) * 1.35);
+    padding-top: var(--above);
+  }
+
+  .wallWrap {
+    position: sticky;
+    grid-area: 1 / 1 / span 2 / 1;
+    align-self: start;
+    justify-self: center;
+    inset: auto;
+    top: 0;
+    width: 100vw;
+    height: 100lvh;
+    z-index: 1;
+    margin-top: calc(-1 * var(--above));
+    perspective: 900px;
+  }
+
+  .wallLean {
+    inset: -6% -12%;
+  }
+
+  .banner {
+    display: block;
+    position: absolute;
+    top: calc(var(--screen) * 0.4);
+    left: var(--pad);
+    right: var(--pad);
+    font-size: 11.6vw;
+    color: #fff;
+  }
+
+  .banner::before {
+    content: "";
+    position: absolute;
+    inset: -110% -30%;
+    z-index: -1;
+    background: radial-gradient(closest-side, rgba(7, 21, 33, 0.86), rgba(7, 21, 33, 0.6) 55%, transparent);
+  }
+
   .wall {
     grid-template-columns: repeat(3, minmax(0, 1fr));
+    align-content: center;
+    gap: 12px;
   }
 
   .tile {
-    aspect-ratio: 3 / 4;
+    aspect-ratio: 1;
   }
 
-  .tile:nth-child(n + 19) {
+  .tile:nth-child(n + 16) {
     display: none;
+  }
+
+  .shade {
+    background: linear-gradient(to top, rgba(7, 21, 33, 0.92), rgba(7, 21, 33, 0.25) 50%, transparent);
+  }
+
+  .card {
+    grid-area: 1 / 1;
+  }
+
+  .stage > .foot {
+    grid-area: 2 / 1;
+    background: linear-gradient(to top, rgba(7, 21, 33, 0.95), rgba(7, 21, 33, 0.7));
   }
 
   .head {

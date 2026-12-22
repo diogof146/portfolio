@@ -1,21 +1,16 @@
-import Image from "next/image"
 import { projects } from "@/content/projects"
 import ContactForm from "@/components/ContactForm"
 import SiteFooter from "@/components/SiteFooter"
 import ContactMotion from "@/components/ContactMotion"
 import s from "./Contact.module.css"
 
-const ORDER = [0, 5, 9, 2, 7, 11, 4, 1, 8, 10, 3, 6]
-const COLUMNS = 6
+const TILES = 24
+const STEP = 7
 
 function wallTiles() {
-  const tiles = new Array(ORDER.length * 2)
-  for (let i = 0; i < ORDER.length; i++) {
-    const project = projects[ORDER[i] % projects.length]
-    const row = Math.floor(i / COLUMNS)
-    const column = i % COLUMNS
-    tiles[i] = project
-    tiles[(3 - row) * COLUMNS + ((column + 3) % COLUMNS)] = project
+  const tiles = []
+  for (let i = 0; i < TILES; i++) {
+    tiles.push(projects[(i * STEP) % projects.length])
   }
   return tiles
 }
@@ -31,11 +26,17 @@ export default function Contact({ lang, text, footerText, nav }) {
             <div className={s.wall} data-wall>
               {tiles.map((project, index) => (
                 <div key={index} className={s.tile} data-tile>
-                  <Image src={project.image} alt="" fill sizes="240px" className={s.tileImage} />
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img src={"/wall/" + project.slug + ".webp"} alt="" loading="lazy" decoding="async" className={s.tileImage} />
                 </div>
               ))}
             </div>
           </div>
+          <p className={"display " + s.banner} data-wall-banner>
+            {text.heading[0]}
+            <br />
+            {text.heading[1]}
+          </p>
         </div>
         <div className={s.shade} aria-hidden="true" data-shade />
 
