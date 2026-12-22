@@ -16,9 +16,6 @@
 }
 
 .clip,
-.video,
-.tintShadow,
-.tintLight,
 .base {
   position: absolute;
   inset: 0;
@@ -26,26 +23,29 @@
   height: 100%;
 }
 
-.video {
-  object-fit: cover;
-  object-position: 30% 45%;
-  filter: grayscale(1) contrast(1.15) brightness(0.92) blur(1.5px);
-}
-
-.tintShadow {
+.clip {
   background: var(--blue);
-  mix-blend-mode: screen;
 }
 
-.tintLight {
-  background: #8fd0ea;
-  mix-blend-mode: multiply;
+.video {
+  position: absolute;
+  top: 0;
+  right: 0;
+  width: 84%;
+  height: max(47.25vw, 70%);
+  object-fit: cover;
+  object-position: 62% 50%;
+  opacity: 0.5;
+  -webkit-mask-image: linear-gradient(to right, transparent, #000 38%), linear-gradient(to top, transparent, #000 26%);
+  -webkit-mask-composite: source-in;
+  mask-image: linear-gradient(to right, transparent, #000 38%), linear-gradient(to top, transparent, #000 26%);
+  mask-composite: intersect;
 }
 
 .base {
   background:
-    linear-gradient(to top, rgba(6, 28, 46, 0.88), rgba(6, 28, 46, 0.2) 55%, transparent 75%),
-    linear-gradient(to right, rgba(6, 28, 46, 0.55), transparent 55%);
+    linear-gradient(to top, rgba(6, 28, 46, 0.7), transparent 45%),
+    linear-gradient(to right, rgba(6, 28, 46, 0.5), transparent 45%);
 }
 
 .inner {
@@ -109,6 +109,17 @@
 }
 
 @media (max-width: 767px) {
+  .video {
+    width: 100%;
+    height: 66%;
+    object-position: 49% 50%;
+    opacity: 0.7;
+    -webkit-mask-image: linear-gradient(to top, transparent, #000 22%);
+    -webkit-mask-composite: source-over;
+    mask-image: linear-gradient(to top, transparent, #000 22%);
+    mask-composite: add;
+  }
+
   .inner {
     padding-bottom: 84px;
   }

@@ -18,10 +18,8 @@ export default function OffTheClockHero({ lang, text, languageLabel }) {
               className={s.video}
               src="/videos/off-the-clock.mp4"
               smallSrc="/videos/off-the-clock-720.mp4"
-              poster="/videos/off-the-clock.jpg"
+              poster="/videos/off-the-clock.webp"
             />
-            <span className={s.tintShadow} />
-            <span className={s.tintLight} />
           </div>
           <div className={s.base} />
         </LightReveal>
@@ -29,7 +27,7 @@ export default function OffTheClockHero({ lang, text, languageLabel }) {
 
       <div className={s.inner}>
         <div className={"mono " + s.top}>
-          <Link href={pathFor(lang, "/")} className={s.back}>
+          <Link href={pathFor(lang, "/")} className={s.back} data-tap>
             <ArrowLeft size={14} aria-hidden="true" /> {text.back}
           </Link>
           <span className={"muted " + s.side}>{text.side}</span>
