@@ -2,7 +2,7 @@
 
 **[diogof146.com](https://diogof146.com)**
 
-![The home page](./src/content/images/portfolio.webp)
+https://github.com/user-attachments/assets/f8f8cb4e-e9d6-4688-91a0-623fde0dd9dc
 
 My personal website and portfolio, designed and built by me. It's the second version: the first, from March 2026, used Next.js with Tailwind and a shadcn theme, and it worked, but it looked like a lot of other sites. In October 2026 I started over, kept the content, the live data and the terminal idea, and rewrote everything else.
 
