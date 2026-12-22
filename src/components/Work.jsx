@@ -7,6 +7,15 @@ import LoopVideo from "@/components/LoopVideo"
 import WorkStrip from "@/components/WorkStrip"
 import s from "./Work.module.css"
 
+const STACK_SHOWN = 3
+
+function shortStack(stack) {
+  const shown = stack.slice(0, STACK_SHOWN).join(" · ")
+  const hidden = stack.length - STACK_SHOWN
+  if (hidden <= 0) return shown
+  return shown + " +" + hidden
+}
+
 export default function Work({ lang, title, text, allProjects, projects, projectText }) {
   return (
     <section id="work" className={s.work} data-theme="paper">
@@ -42,7 +51,7 @@ export default function Work({ lang, title, text, allProjects, projects, project
               {project.title}
               <ArrowUpRight size={22} aria-hidden="true" />
             </div>
-            <div className={"mono " + s.stack}>{project.stack.join(" · ")}</div>
+            <div className={"mono " + s.stack}>{shortStack(project.stack)}</div>
           </Link>
         ))}
         <Link href={pathFor(lang, "/projects")} className={s.allCard}>

@@ -76,6 +76,7 @@ function step(game) {
 function turn(game, wanted) {
   if (game.dead) return game
   if (wanted.x === -game.direction.x && wanted.y === -game.direction.y) return game
+  if (same(wanted, game.next)) return game
   return { ...game, next: wanted }
 }
 

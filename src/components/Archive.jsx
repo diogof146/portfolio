@@ -143,7 +143,7 @@ export default function Archive({ lang, text, nav, rows, kinds, count, span, hom
   return (
     <div className={s.archive}>
       <div className={"mono " + s.top}>
-        <Link href={homeHref} className={s.back}>
+        <Link href={homeHref} className={s.back} data-tap>
           <ArrowLeft size={14} aria-hidden="true" /> {nav.home}
         </Link>
         <span>{count + " " + text.archive.projects + " · " + span}</span>
@@ -229,7 +229,7 @@ export default function Archive({ lang, text, nav, rows, kinds, count, span, hom
               </button>
               <div id={"body-" + row.slug} className={s.body} data-drawer-body={row.slug}>
                 <div className={s.sheet}>
-                  <Link className={s.picture} href={row.href} tabIndex={-1} aria-hidden="true" data-cursor={text.archive.page}>
+                  <Link className={s.picture} style={{ aspectRatio: row.image.width + " / " + row.image.height }} href={row.href} tabIndex={-1} aria-hidden="true" data-cursor={text.archive.page}>
                     <Print src={row.image} sizes="(min-width: 768px) 540px, 90vw">
                       <InkLayer />
                       {row.loop && <LoopVideo src={row.loop} />}

@@ -23,13 +23,16 @@ export default function ProjectPage({ lang, project, text, nav, position, total,
   let liveLabel = text.links.live
   if (project.live && project.live.includes("itch.io")) liveLabel = page.play
 
+  let frame = null
+  if (!project.video) frame = { aspectRatio: project.image.width + " / " + project.image.height }
+
   let role = null
   if (item.case) role = item.case.role
 
   return (
     <article className={s.page}>
       <div className={"mono " + s.top}>
-        <Link href={pathFor(lang, "/projects")} className={s.back}>
+        <Link href={pathFor(lang, "/projects")} className={s.back} data-tap>
           <ArrowLeft size={14} aria-hidden="true" /> {page.back}
         </Link>
         <span>{twoDigits(position) + " " + page.of + " " + twoDigits(total)}</span>
@@ -48,7 +51,7 @@ export default function ProjectPage({ lang, project, text, nav, position, total,
         </p>
       </header>
 
-      <div className={s.hero}>
+      <div className={s.hero} style={frame}>
         {project.video ? (
           <ProjectVideo
             src={project.video.src}

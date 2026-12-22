@@ -63,6 +63,7 @@
 
 .stack {
   margin-top: 6px;
+  letter-spacing: 0.04em;
   color: var(--muted);
 }
 

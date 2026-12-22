@@ -50,6 +50,15 @@ export default function ProjectVideo({ src, poster, label, sound, soundOn, sound
   }
 
   useEffect(function () {
+    const element = video.current
+    return function () {
+      element.pause()
+      element.muted = true
+      setMuted(true)
+    }
+  }, [])
+
+  useEffect(function () {
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return
     const element = video.current
 
