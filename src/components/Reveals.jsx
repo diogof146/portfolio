@@ -4,6 +4,7 @@ import { useLayoutEffect, useRef } from "react"
 import gsap from "gsap"
 import { setupReveals } from "@/motion/reveals"
 import { fitTitles } from "@/motion/fit"
+import { whenStill } from "@/motion/still"
 
 const AFTER_ARRIVAL = 1500
 
@@ -20,9 +21,13 @@ export default function Reveals() {
     })
 
     return function () {
-      const timer = setTimeout(finish, AFTER_ARRIVAL)
+      let forget = null
+      const timer = setTimeout(function () {
+        forget = whenStill(finish)
+      }, AFTER_ARRIVAL)
       function finish() {
         clearTimeout(timer)
+        if (forget) forget()
         undo.current = null
         stopFitting()
         context.revert()

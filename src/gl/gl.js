@@ -1,3 +1,5 @@
+import { whenStill } from "@/motion/still"
+
 const VERTEX = `
 attribute vec2 p;
 void main() { gl_Position = vec4(p, 0.0, 1.0); }
@@ -24,17 +26,37 @@ export function fullscreenShader(canvas, fragment, options) {
 
 export function whenNear(element, start) {
   let stop = null
-  const observer = new IntersectionObserver(
+  let forget = null
+  let started = false
+
+  function begin() {
+    if (started) return
+    started = true
+    near.disconnect()
+    arriving.disconnect()
+    if (forget) forget()
+    stop = start()
+  }
+
+  const near = new IntersectionObserver(
     function (entries) {
-      if (!entries[0].isIntersecting) return
-      observer.disconnect()
-      stop = start()
+      if (entries[0].isIntersecting && forget === null) forget = whenStill(begin)
     },
-    { rootMargin: "900px 0px" },
+    { rootMargin: "1600px 0px" },
   )
-  observer.observe(element)
+  const arriving = new IntersectionObserver(
+    function (entries) {
+      if (entries[0].isIntersecting) begin()
+    },
+    { rootMargin: "120px 0px" },
+  )
+  near.observe(element)
+  arriving.observe(element)
+
   return function () {
-    observer.disconnect()
+    near.disconnect()
+    arriving.disconnect()
+    if (forget) forget()
     if (stop) stop()
   }
 }

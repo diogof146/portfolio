@@ -3,6 +3,7 @@
 import { useEffect, useRef } from "react"
 import gsap from "gsap"
 import { NOISE, covered, drawCover, fullscreenShader, loadCover, makeTexture } from "@/gl/gl"
+import { whenStill } from "@/motion/still"
 import s from "./MeltPreview.module.css"
 
 const FRAGMENT = `
@@ -192,11 +193,15 @@ export default function MeltPreview({ controlRef }) {
           controlRef.current = null
         }
       }
+      let forget = null
       const timer = setTimeout(function () {
-        stop = start()
+        forget = whenStill(function () {
+          stop = start()
+        })
       }, 900)
       return function () {
         clearTimeout(timer)
+        if (forget) forget()
         if (stop) stop()
       }
     },

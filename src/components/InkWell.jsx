@@ -5,6 +5,7 @@ import gsap from "gsap"
 import { useLenis } from "lenis/react"
 import { INKS, absorb, createFluid } from "@/gl/fluid"
 import { covered } from "@/gl/gl"
+import { whenStill } from "@/motion/still"
 import s from "./InkWell.module.css"
 
 const PAPER = [0.957, 0.973, 0.98]
@@ -116,6 +117,7 @@ export default function InkWell({ tone, label }) {
     box.addEventListener("pointerdown", press)
     box.addEventListener("pointerleave", leave)
 
+    let forget = null
     let onScreen = false
     const visibility = new IntersectionObserver(function (entries) {
       onScreen = entries[0].isIntersecting
@@ -140,8 +142,13 @@ export default function InkWell({ tone, label }) {
       const height = element.clientHeight
       if (width !== builtWidth || height !== builtHeight) {
         if (performance.now() - changedAt < 220 || width < 8 || height < 8) return
-        build(width, height)
-        if (!fluid) return
+        if (forget === null) {
+          forget = whenStill(function () {
+            forget = null
+            build(element.clientWidth, element.clientHeight)
+          })
+        }
+        return
       }
       if (reduce) return
 
@@ -165,6 +172,7 @@ export default function InkWell({ tone, label }) {
 
     return function () {
       gsap.ticker.remove(tick)
+      if (forget) forget()
       resizer.disconnect()
       visibility.disconnect()
       box.removeEventListener("pointermove", move)
