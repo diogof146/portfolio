@@ -4,8 +4,6 @@ import { pathFor } from "@/content/lang/languages"
 import { person, links, siteUrl } from "@/content/site"
 import { featured, findProject } from "@/content/projects"
 import { toolbox } from "@/content/toolbox"
-import { getLatestPush } from "@/lib/github"
-import { getNow } from "@/lib/gist"
 import Contact from "@/components/Contact"
 import ContourLines from "@/components/ContourLines"
 import Hero from "@/components/Hero"
@@ -17,7 +15,6 @@ import Work from "@/components/Work"
 import Experience from "@/components/Experience"
 import Toolbox from "@/components/Toolbox"
 import Now from "@/components/Now"
-import DuotoneFilter from "@/components/DuotoneFilter"
 import Reveals from "@/components/Reveals"
 import { pageMetadata } from "./seo"
 import s from "./home.module.css"
@@ -51,8 +48,6 @@ export default async function Home({ params }) {
   const { lang } = await params
   const dict = await getDictionary(lang)
   const home = dict.home
-  const latestPush = await getLatestPush()
-  const notes = await getNow(lang)
 
   const sections = []
   for (const id of SECTION_IDS) {
@@ -76,7 +71,6 @@ export default async function Home({ params }) {
   return (
     <>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: personData(lang, home.role) }} />
-      <DuotoneFilter />
       <ContourLines />
       <Hero text={home} hold={dict.hold}>
         <LabelBox text={home.hero.box} />
@@ -120,8 +114,6 @@ export default async function Home({ params }) {
           lang={lang}
           title={home.sections.now}
           text={home}
-          push={latestPush}
-          notes={notes}
           aboutHref={pathFor(lang, "/about")}
           aboutTitle={dict.nav.about}
         />

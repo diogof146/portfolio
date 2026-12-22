@@ -2,7 +2,6 @@ import { notFound } from "next/navigation"
 import { getDictionary } from "@/content/lang"
 import { projects, findProject, projectsInOrder } from "@/content/projects"
 import ContourLines from "@/components/ContourLines"
-import DuotoneFilter from "@/components/DuotoneFilter"
 import ProjectPage from "@/components/ProjectPage"
 import SiteFooter from "@/components/SiteFooter"
 import Reveals from "@/components/Reveals"
@@ -40,7 +39,6 @@ export default async function Project({ params }) {
 
   return (
     <>
-      <DuotoneFilter />
       <ContourLines />
       <main>
         <ProjectPage

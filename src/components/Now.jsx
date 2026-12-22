@@ -1,17 +1,12 @@
 import { Suspense } from "react"
 import Link from "next/link"
 import { ArrowUpRight } from "lucide-react"
+import LatestPush from "@/components/LatestPush"
 import NextExam from "@/components/NextExam"
+import NowNotes from "@/components/NowNotes"
 import s from "./Now.module.css"
 
-const dateOptions = { day: "numeric", month: "short", timeZone: "Europe/Lisbon" }
-
-export default function Now({ lang, title, text, push, notes, aboutHref, aboutTitle }) {
-  let pushDate = ""
-  if (push) {
-    pushDate = new Intl.DateTimeFormat(lang, dateOptions).format(new Date(push.date))
-  }
-
+export default function Now({ lang, title, text, aboutHref, aboutTitle }) {
   return (
     <section id="now" className={s.now} data-theme="ink">
       <div className="section-head">
@@ -21,26 +16,18 @@ export default function Now({ lang, title, text, push, notes, aboutHref, aboutTi
       </div>
 
       <div className={s.grid}>
-        {notes ? (
-          <ul className={s.notes}>
-            {notes.map((note) => (
-              <li key={note} data-reveal="up">
-                {note}
-              </li>
-            ))}
-          </ul>
-        ) : (
-          <div />
-        )}
+        <div data-reveal="up">
+          <Suspense fallback={null}>
+            <NowNotes lang={lang} />
+          </Suspense>
+        </div>
 
         <div className={s.live}>
-          {push && (
-            <a className={s.item} href={push.url} target="_blank" rel="noreferrer" data-reveal="up" data-cursor="GitHub">
-              <span className="mono muted">{text.latestPush + " · " + pushDate}</span>
-              <b>{push.repo}</b>
-              <span className={s.note}>{"“" + push.message + "”"}</span>
-            </a>
-          )}
+          <div className={s.push} data-reveal="up">
+            <Suspense fallback={null}>
+              <LatestPush text={text.latestPush} lang={lang} />
+            </Suspense>
+          </div>
           <Suspense fallback={null}>
             <NextExam text={text.nextExam} lang={lang} />
           </Suspense>

@@ -26,6 +26,10 @@
   gap: 18px;
 }
 
+.push:empty {
+  display: none;
+}
+
 .item {
   display: grid;
   gap: 6px;

@@ -7,6 +7,9 @@
   --cyan-ink: #0077a8;
   --light: #bfeefc;
 
+  --print: grayscale(1) contrast(0.532) brightness(0.751) sepia(1) hue-rotate(201.371deg) saturate(2.454) contrast(1.557) brightness(1.134)
+    hue-rotate(-49.957deg) saturate(1.199) contrast(0.972) brightness(1.055);
+
   --ease: cubic-bezier(0.16, 1, 0.3, 1);
   --pad: clamp(20px, 5vw, 72px);
   --gutter: 24px;
@@ -107,6 +110,10 @@ body {
   text-wrap: balance;
 }
 
+.split-word {
+  white-space: nowrap;
+}
+
 .lead {
   max-width: 34ch;
   font-size: clamp(1.15rem, 1.7vw, 1.55rem);
@@ -186,6 +193,16 @@ body {
   animation: pulse 2.4s ease-out infinite;
 }
 
+[data-tap] {
+  position: relative;
+}
+
+[data-tap]::after {
+  content: "";
+  position: absolute;
+  inset: -14px -7px;
+}
+
 @keyframes pulse {
   0% {
     box-shadow: 0 0 0 0 rgba(0, 174, 239, 0.55);
@@ -201,6 +218,19 @@ body {
 @media (prefers-reduced-motion: reduce) {
   .status-dot {
     animation: none;
+  }
+}
+
+@media (scripting: enabled) and (prefers-reduced-motion: no-preference) {
+  html:not([data-ready]) [data-reveal] {
+    visibility: hidden;
+    animation: show-anyway 0s linear 4s forwards;
+  }
+}
+
+@keyframes show-anyway {
+  to {
+    visibility: visible;
   }
 }
 

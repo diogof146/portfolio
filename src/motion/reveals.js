@@ -1,4 +1,5 @@
 import gsap from "gsap"
+import { shownIn } from "@/motion/shown"
 import { ScrollTrigger } from "gsap/ScrollTrigger"
 import { SplitText } from "gsap/SplitText"
 
@@ -52,7 +53,7 @@ function revealLines(el) {
 
 function revealChars(el) {
   SplitText.create(el, {
-    type: "lines,words,chars",
+    type: "lines,words,chars", wordsClass: "split-word",
     mask: "lines",
     autoSplit: true,
     onSplit(self) {
@@ -115,9 +116,7 @@ function buildTitleTimeline(chars, stretch) {
   }
 
   const from = { yPercent: 110, rotationX: -75, duration: 1.1, ease: "expo.out", stagger: 0.035 }
-  if (stretch) {
-    from.fontVariationSettings = '"wdth" 62'
-  }
+  if (stretch) from.scaleX = 0.6
 
   const timeline = gsap.timeline({ paused: true })
   timeline.from(chars, from)
@@ -160,7 +159,7 @@ function stopWatching(watchers) {
 function revealTitle(el, context, stretch) {
   let watchers = []
   SplitText.create(el, {
-    type: "lines,words,chars",
+    type: "lines,words,chars", wordsClass: "split-word",
     mask: "lines",
     autoSplit: true,
     onSplit(self) {
@@ -178,6 +177,93 @@ function revealTitle(el, context, stretch) {
   })
 }
 
+const EXPO = "cubic-bezier(0.16, 1, 0.3, 1)"
+
+function whenSeen(el, margin, play) {
+  const observer = new IntersectionObserver(
+    function (entries) {
+      if (!entries[0].isIntersecting) return
+      observer.disconnect()
+      play()
+    },
+    { rootMargin: "0px 0px -" + margin + "% 0px" },
+  )
+  observer.observe(el)
+  return observer
+}
+
+function glide(el, targets, from, options) {
+  for (const target of targets) {
+    Object.assign(target.style, from)
+  }
+  const to = {}
+  for (const key in from) {
+    to[key] = "none"
+    if (key === "opacity") to[key] = 1
+  }
+
+  return whenSeen(el, options.margin, function () {
+    if (options.onPlay) options.onPlay()
+    for (let i = 0; i < targets.length; i++) {
+      for (const key in from) {
+        targets[i].style[key] = ""
+      }
+      const delay = (delayOf(el) + i * (options.stagger || 0)) * 1000
+      targets[i].animate([from, to], { duration: options.duration * 1000, delay: delay, easing: EXPO, fill: "backwards" })
+    }
+  })
+}
+
+function split(el, context, options, parts, move) {
+  let observer = null
+  let played = false
+  function onPlay() {
+    played = true
+  }
+  SplitText.create(el, {
+    ...options,
+    autoSplit: true,
+    onSplit(self) {
+      if (observer) observer.disconnect()
+      if (!played) observer = move(self[parts], onPlay)
+    },
+  })
+  context.add(function () {
+    return function () {
+      if (observer) observer.disconnect()
+    }
+  })
+}
+
+function touchTitle(el, context) {
+  split(el, context, { type: "lines,words,chars", wordsClass: "split-word", mask: "lines" }, "chars", function (chars, onPlay) {
+    return glide(el, chars, { transform: "translateY(112%)" }, { margin: 10, duration: 0.9, stagger: 0.022, onPlay: onPlay })
+  })
+}
+
+function touchLines(el, context) {
+  split(el, context, { type: "lines", mask: "lines" }, "lines", function (lines, onPlay) {
+    return glide(el, lines, { transform: "translateY(110%)" }, { margin: 10, duration: 1, stagger: 0.09, onPlay: onPlay })
+  })
+}
+
+function touchFade(el, context) {
+  split(el, context, { type: "lines", aria: "none" }, "lines", function (lines, onPlay) {
+    return glide(el, lines, { transform: "translateY(18px)", opacity: 0 }, { margin: 8, duration: 0.9, stagger: 0.07, onPlay: onPlay })
+  })
+}
+
+function touchUp(el, context) {
+  const observer = glide(el, [el], { transform: "translateY(28px)", opacity: 0 }, { margin: 6, duration: 1 })
+  context.add(function () {
+    return function () {
+      observer.disconnect()
+      el.style.transform = ""
+      el.style.opacity = ""
+    }
+  })
+}
+
 const REVEALS = {
   title: revealTitle,
   lines: revealLines,
@@ -188,16 +274,44 @@ const REVEALS = {
   fill: revealFill,
 }
 
+const TOUCH_REVEALS = { ...REVEALS, title: touchTitle, chars: touchTitle, lines: touchLines, fade: touchFade, up: touchUp }
+
+function prepare(el, context, setup) {
+  if (el.getBoundingClientRect().top < window.innerHeight) {
+    setup()
+    return
+  }
+  const observer = new IntersectionObserver(
+    function (entries) {
+      if (!entries[0].isIntersecting) return
+      observer.disconnect()
+      context.add(setup)
+    },
+    { rootMargin: "120% 0px 120% 0px" },
+  )
+  observer.observe(el)
+  context.add(function () {
+    return function () {
+      observer.disconnect()
+    }
+  })
+}
+
 export function setupReveals(root) {
   const media = gsap.matchMedia()
   media.add("(prefers-reduced-motion: no-preference)", function (context) {
     const stretch = window.matchMedia("(hover: hover) and (pointer: fine)").matches
-    for (const el of root.querySelectorAll("[data-reveal]")) {
-      const reveal = REVEALS[el.dataset.reveal]
+    let reveals = REVEALS
+    if (window.matchMedia("(pointer: coarse)").matches) reveals = TOUCH_REVEALS
+    for (const el of shownIn(root, "[data-reveal]")) {
+      const reveal = reveals[el.dataset.reveal]
       if (reveal) {
-        reveal(el, context, stretch)
+        prepare(el, context, function () {
+          reveal(el, context, stretch)
+        })
       }
     }
   })
+  document.documentElement.dataset.ready = "true"
   return media
 }

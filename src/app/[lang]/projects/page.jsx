@@ -2,7 +2,6 @@ import { getDictionary } from "@/content/lang"
 import { pathFor } from "@/content/lang/languages"
 import { projectsInOrder } from "@/content/projects"
 import ContourLines from "@/components/ContourLines"
-import DuotoneFilter from "@/components/DuotoneFilter"
 import Archive from "@/components/Archive"
 import SiteFooter from "@/components/SiteFooter"
 import Reveals from "@/components/Reveals"
@@ -91,7 +90,6 @@ export default async function Projects({ params }) {
 
   return (
     <>
-      <DuotoneFilter />
       <ContourLines />
       <main>
         <Archive

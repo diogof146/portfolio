@@ -24,9 +24,9 @@ export function fileOf(image) {
 export const PORTRAIT = join(IMAGES, "portrait.webp")
 export const OFF_THE_CLOCK = join(process.cwd(), "public/videos/off-the-clock.jpg")
 
-export async function printFrom(file, width, height, fit) {
+async function toned(file, width, height, fit, position) {
   const { data, info } = await sharp(file)
-    .resize(width, height, { fit: fit, position: "top" })
+    .resize(width, height, { fit: fit, position: position })
     .ensureAlpha()
     .raw()
     .toBuffer({ resolveWithObject: true })
@@ -38,6 +38,16 @@ export async function printFrom(file, width, height, fit) {
     data[i + 2] = Math.round(toneAt(DUOTONE.b, grey) * 255)
   }
 
-  const png = await sharp(data, { raw: { width: info.width, height: info.height, channels: 4 } }).png().toBuffer()
+  return { image: sharp(data, { raw: { width: info.width, height: info.height, channels: 4 } }), info: info }
+}
+
+export async function printTile(file, width, height) {
+  const { image } = await toned(file, width, height, width === null ? "inside" : "cover", "centre")
+  return image.webp({ quality: 80 }).toBuffer()
+}
+
+export async function printFrom(file, width, height, fit) {
+  const { image, info } = await toned(file, width, height, fit, "top")
+  const png = await image.png().toBuffer()
   return { src: "data:image/png;base64," + png.toString("base64"), width: info.width, height: info.height }
 }

@@ -17,7 +17,6 @@ export function sharedRenderer(fragment) {
       shared = null
       return shared
     }
-    shader.gl.pixelStorei(shader.gl.UNPACK_FLIP_Y_WEBGL, true)
     shared = { gl: shader.gl, uniform: shader.uniform, draw: shader.draw, canvas: canvas }
     return shared
   }
@@ -55,7 +54,12 @@ export function sharedRenderer(fragment) {
         item.on = on
         item.canvas.dataset.on = String(on)
       }
-      if (on) paint(item)
+      const full = item.progress >= 0.999
+      if (full !== item.full) {
+        item.full = full
+        item.canvas.dataset.full = String(full)
+      }
+      if (on && !full) paint(item)
     }
   }
 
@@ -71,6 +75,7 @@ export function sharedRenderer(fragment) {
       originY: 0,
       dirty: true,
       on: false,
+      full: false,
       inView: false,
       tween: null,
     }
@@ -78,7 +83,8 @@ export function sharedRenderer(fragment) {
     items.add(item)
 
     function fit() {
-      const density = Math.min(window.devicePixelRatio || 1, 2)
+      let density = Math.min(window.devicePixelRatio || 1, 2)
+      if (window.matchMedia("(pointer: coarse)").matches) density = 1
       const width = Math.max(1, Math.round(canvas.clientWidth * density))
       const height = Math.max(1, Math.round(canvas.clientHeight * density))
       if (width === canvas.width && height === canvas.height) return
@@ -100,7 +106,9 @@ export function sharedRenderer(fragment) {
           if (!items.has(item)) return
           const gl = shared.gl
           item.texture = makeTexture(gl)
+          gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, false)
           gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, picture)
+          picture.close()
           item.dirty = true
           onReady()
         })

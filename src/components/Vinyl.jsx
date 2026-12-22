@@ -3,7 +3,7 @@
 import { useEffect, useRef } from "react"
 import gsap from "gsap"
 import { useLenis } from "lenis/react"
-import { autoSize, covered, fullscreenShader, coverFromImage, makeTexture } from "@/gl/gl"
+import { autoSize, covered, fullscreenShader, coverFromImage, makeTexture, whenNear } from "@/gl/gl"
 import s from "./Vinyl.module.css"
 
 const FRAGMENT = `
@@ -81,102 +81,104 @@ export default function Vinyl({ className = "" }) {
   useEffect(
     function () {
       const element = canvas.current
-      const shader = fullscreenShader(element, FRAGMENT)
-      if (!shader) {
-        element.dataset.fallback = "true"
-        return
-      }
-      const gl = shader.gl
-
-      const fine = window.matchMedia("(hover: hover) and (pointer: fine)").matches
-      const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches
-      let scale = 1
-      if (!fine) scale = 0.85
-      const stopSizing = autoSize(element, gl, scale)
-      gl.clearColor(0, 0, 0, 0)
-      gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, true)
-
-      const texture = makeTexture(gl)
-      const fade = { show: 0 }
-      let alive = true
-      let changed = true
-      coverFromImage(element.closest("[data-record]").querySelector("img"), 1, 512)
-        .then(function (image) {
-          if (!alive) return
-          gl.bindTexture(gl.TEXTURE_2D, texture)
-          gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, image)
-          if (reduce) {
-            fade.show = 1
-            changed = true
-            return
-          }
-          gsap.to(fade, { show: 1, duration: 0.45, ease: "power2.out" })
-        })
-        .catch(function (error) {
-          console.warn("The record's label didn't load:", error)
-        })
-
-      const light = { x: -0.7, y: 0.8, targetX: -0.7, targetY: 0.8, mouse: false }
-      function move(event) {
-        const box = element.getBoundingClientRect()
-        const half = Math.min(box.width, box.height) / 2
-        light.targetX = (event.clientX - (box.left + box.width / 2)) / half
-        light.targetY = -(event.clientY - (box.top + box.height / 2)) / half
-        light.mouse = true
-      }
-      if (fine && !reduce) window.addEventListener("pointermove", move, { passive: true })
-
-      let visible = false
-      const visibility = new IntersectionObserver(function (entries) {
-        visible = entries[0].isIntersecting
-      })
-      visibility.observe(element)
-
-      let angle = 0
-      let boost = 0
-      let time = 0
-      let width = 0
-      let height = 0
-      function render(now, deltaMs) {
-        if (!visible || covered()) return
-        if (reduce) {
-          if (!changed && element.width === width && element.height === height) return
-          changed = false
-        } else {
-          const step = Math.min(deltaMs, 50) / 1000
-          time = time + step
-          if (!light.mouse) {
-            light.targetX = Math.cos(time * 0.35) * 1.1
-            light.targetY = 0.6 + Math.sin(time * 0.5) * 0.5
-          }
-          light.x = light.x + (light.targetX - light.x) * 0.08
-          light.y = light.y + (light.targetY - light.y) * 0.08
-          boost = boost + (gsap.utils.clamp(-8, 8, velocity.current * 0.12) - boost) * 0.1
-          angle = angle + step * ((Math.PI * 2) / TURN_SECONDS) * (1 + boost)
+      return whenNear(element, function () {
+        const shader = fullscreenShader(element, FRAGMENT)
+        if (!shader) {
+          element.dataset.fallback = "true"
+          return
         }
-        width = element.width
-        height = element.height
+        const gl = shader.gl
 
-        gl.clear(gl.COLOR_BUFFER_BIT)
-        gl.uniform2f(shader.uniform("uRes"), width, height)
-        gl.uniform1f(shader.uniform("uAngle"), angle)
-        gl.uniform2f(shader.uniform("uLight"), light.x, light.y)
-        gl.uniform1f(shader.uniform("uShow"), fade.show)
-        gl.activeTexture(gl.TEXTURE0)
-        gl.bindTexture(gl.TEXTURE_2D, texture)
-        gl.uniform1i(shader.uniform("uLabel"), 0)
-        shader.draw()
-      }
-      gsap.ticker.add(render)
+        const fine = window.matchMedia("(hover: hover) and (pointer: fine)").matches
+        const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches
+        let scale = 1
+        if (!fine) scale = 0.85
+        const stopSizing = autoSize(element, gl, scale)
+        gl.clearColor(0, 0, 0, 0)
+        gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, true)
 
-      return function () {
-        alive = false
-        gsap.ticker.remove(render)
-        gsap.killTweensOf(fade)
-        stopSizing()
-        visibility.disconnect()
-        window.removeEventListener("pointermove", move)
-      }
+        const texture = makeTexture(gl)
+        const fade = { show: 0 }
+        let alive = true
+        let changed = true
+        coverFromImage(element.closest("[data-record]").querySelector("img"), 1, 512)
+          .then(function (image) {
+            if (!alive) return
+            gl.bindTexture(gl.TEXTURE_2D, texture)
+            gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, image)
+            if (reduce) {
+              fade.show = 1
+              changed = true
+              return
+            }
+            gsap.to(fade, { show: 1, duration: 0.45, ease: "power2.out" })
+          })
+          .catch(function (error) {
+            console.warn("The record's label didn't load:", error)
+          })
+
+        const light = { x: -0.7, y: 0.8, targetX: -0.7, targetY: 0.8, mouse: false }
+        function move(event) {
+          const box = element.getBoundingClientRect()
+          const half = Math.min(box.width, box.height) / 2
+          light.targetX = (event.clientX - (box.left + box.width / 2)) / half
+          light.targetY = -(event.clientY - (box.top + box.height / 2)) / half
+          light.mouse = true
+        }
+        if (fine && !reduce) window.addEventListener("pointermove", move, { passive: true })
+
+        let visible = false
+        const visibility = new IntersectionObserver(function (entries) {
+          visible = entries[0].isIntersecting
+        })
+        visibility.observe(element)
+
+        let angle = 0
+        let boost = 0
+        let time = 0
+        let width = 0
+        let height = 0
+        function render(now, deltaMs) {
+          if (!visible || covered()) return
+          if (reduce) {
+            if (!changed && element.width === width && element.height === height) return
+            changed = false
+          } else {
+            const step = Math.min(deltaMs, 50) / 1000
+            time = time + step
+            if (!light.mouse) {
+              light.targetX = Math.cos(time * 0.35) * 1.1
+              light.targetY = 0.6 + Math.sin(time * 0.5) * 0.5
+            }
+            light.x = light.x + (light.targetX - light.x) * 0.08
+            light.y = light.y + (light.targetY - light.y) * 0.08
+            boost = boost + (gsap.utils.clamp(-8, 8, velocity.current * 0.12) - boost) * 0.1
+            angle = angle + step * ((Math.PI * 2) / TURN_SECONDS) * (1 + boost)
+          }
+          width = element.width
+          height = element.height
+
+          gl.clear(gl.COLOR_BUFFER_BIT)
+          gl.uniform2f(shader.uniform("uRes"), width, height)
+          gl.uniform1f(shader.uniform("uAngle"), angle)
+          gl.uniform2f(shader.uniform("uLight"), light.x, light.y)
+          gl.uniform1f(shader.uniform("uShow"), fade.show)
+          gl.activeTexture(gl.TEXTURE0)
+          gl.bindTexture(gl.TEXTURE_2D, texture)
+          gl.uniform1i(shader.uniform("uLabel"), 0)
+          shader.draw()
+        }
+        gsap.ticker.add(render)
+
+        return function () {
+          alive = false
+          gsap.ticker.remove(render)
+          gsap.killTweensOf(fade)
+          stopSizing()
+          visibility.disconnect()
+          window.removeEventListener("pointermove", move)
+        }
+      })
     },
     [],
   )

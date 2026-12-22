@@ -2,31 +2,11 @@
 
 import { useEffect, useRef } from "react"
 import gsap from "gsap"
-import { DUOTONE, toneAt } from "@/gl/duotone"
-import { covered, whenLoaded } from "@/gl/gl"
+import { covered } from "@/gl/gl"
 import s from "./LightReveal.module.css"
 
 function random(low, high) {
   return low + Math.random() * (high - low)
-}
-
-function cyanotypePrint(image) {
-  const canvas = document.createElement("canvas")
-  canvas.width = image.naturalWidth
-  canvas.height = image.naturalHeight
-  const context = canvas.getContext("2d", { willReadFrequently: true })
-  context.drawImage(image, 0, 0)
-
-  const data = context.getImageData(0, 0, canvas.width, canvas.height)
-  const pixels = data.data
-  for (let i = 0; i < pixels.length; i += 4) {
-    const grey = (0.2126 * pixels[i] + 0.7152 * pixels[i + 1] + 0.0722 * pixels[i + 2]) / 255
-    pixels[i] = toneAt(DUOTONE.r, grey) * 255
-    pixels[i + 1] = toneAt(DUOTONE.g, grey) * 255
-    pixels[i + 2] = toneAt(DUOTONE.b, grey) * 255
-  }
-  context.putImageData(data, 0, 0)
-  return canvas
 }
 
 function rgbOf(hex) {
@@ -63,8 +43,15 @@ function valueNoise(layer, x, y, size) {
   return top + (bottom - top) * fadeY
 }
 
+const tiles = new Map()
+
 function cloudTile(hex) {
-  const size = 256
+  if (!tiles.has(hex)) tiles.set(hex, drawCloud(hex))
+  return tiles.get(hex)
+}
+
+function drawCloud(hex) {
+  const size = 128
   const tile = document.createElement("canvas")
   tile.width = size
   tile.height = size
@@ -94,7 +81,7 @@ function cloudTile(hex) {
 
 const TRAIL_SCALE = 0.5
 
-export default function LightReveal({ print: printed = false, fog = null, focusX = 0.5, focusY = 1, intensity = 1, cursorLabel, children }) {
+export default function LightReveal({ print: printSrc = null, fog = null, focusX = 0.5, focusY = 1, intensity = 1, cursorLabel, children }) {
   const wrap = useRef(null)
   const canvas = useRef(null)
 
@@ -107,12 +94,18 @@ export default function LightReveal({ print: printed = false, fog = null, focusX
       const trailContext = trail.getContext("2d")
 
       let print = null
-      if (printed) {
-        whenLoaded(box.querySelector("img"))
-          .then(function (image) {
-            print = cyanotypePrint(image)
-          })
-          .catch(function () {})
+      let printTimer = null
+      if (printSrc) {
+        printTimer = setTimeout(function () {
+          const image = new Image()
+          image.src = printSrc
+          image
+            .decode()
+            .then(function () {
+              print = image
+            })
+            .catch(function () {})
+        }, 1200)
       }
 
       let clouds = []
@@ -268,7 +261,7 @@ export default function LightReveal({ print: printed = false, fog = null, focusX
 
         for (const cloud of clouds) {
           const pattern = context.createPattern(cloud.tile, "repeat")
-          pattern.setTransform(new DOMMatrix().translate(fogTime * cloud.dx, fogTime * cloud.dy).scale(cloud.scale * density))
+          pattern.setTransform(new DOMMatrix().translate(fogTime * cloud.dx, fogTime * cloud.dy).scale(cloud.scale * 2 * density))
           context.globalAlpha = cloud.alpha
           context.fillStyle = pattern
           context.fillRect(0, 0, element.width, element.height)
@@ -346,6 +339,7 @@ export default function LightReveal({ print: printed = false, fog = null, focusX
       wake()
 
       return function () {
+        clearTimeout(printTimer)
         sleep()
         visibility.disconnect()
         resizer.disconnect()
@@ -354,7 +348,7 @@ export default function LightReveal({ print: printed = false, fog = null, focusX
         box.removeEventListener("pointerdown", onTap)
       }
     },
-    [printed, fog, focusX, focusY, intensity],
+    [printSrc, fog, focusX, focusY, intensity],
   )
 
   return (

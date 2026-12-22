@@ -3,7 +3,7 @@
 import { useEffect, useRef } from "react"
 import gsap from "gsap"
 import { useLenis } from "lenis/react"
-import { NOISE, autoSize, covered, fullscreenShader } from "@/gl/gl"
+import { NOISE, autoSize, covered, fullscreenShader, whenNear } from "@/gl/gl"
 import WeatherIcon from "@/components/WeatherIcon"
 import s from "./PortoMap.module.css"
 
@@ -337,158 +337,160 @@ export default function PortoMap({ weather, kind, places, label, className = "" 
     function () {
       const element = wrap.current
       const surface = canvas.current
-      const shader = fullscreenShader(surface, FRAGMENT, { derivatives: true })
-      if (!shader) return
-      const gl = shader.gl
-      const uniform = shader.uniform
+      return whenNear(element, function () {
+        const shader = fullscreenShader(surface, FRAGMENT, { derivatives: true })
+        if (!shader) return
+        const gl = shader.gl
+        const uniform = shader.uniform
 
-      const coarse = window.matchMedia("(hover: none), (pointer: coarse)").matches
-      const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches
-      let scale = 1
-      if (coarse) scale = 0.75
-      const stopSizing = autoSize(surface, gl, scale)
+        const coarse = window.matchMedia("(hover: none), (pointer: coarse)").matches
+        const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches
+        let scale = 1
+        if (coarse) scale = 0.75
+        const stopSizing = autoSize(surface, gl, scale)
 
-      function measure() {
-        element.style.setProperty("--kx", (element.clientWidth / VIEW.width).toFixed(3))
-      }
-      measure()
-      const resizing = new ResizeObserver(measure)
-      resizing.observe(element)
+        function measure() {
+          element.style.setProperty("--kx", (element.clientWidth / VIEW.width).toFixed(3))
+        }
+        measure()
+        const resizing = new ResizeObserver(measure)
+        resizing.observe(element)
 
-      gl.uniform2fv(uniform("uRiver"), flatten(RIVER))
-      gl.uniform2fv(uniform("uCoast"), flatten(COAST))
-      gl.uniform4fv(uniform("uBridges"), flatten(BRIDGES))
-      gl.uniform2f(uniform("uCentre"), CENTRE[0], CENTRE[1])
-      gl.uniform2f(uniform("uOrigin"), VIEW.x, VIEW.y)
+        gl.uniform2fv(uniform("uRiver"), flatten(RIVER))
+        gl.uniform2fv(uniform("uCoast"), flatten(COAST))
+        gl.uniform4fv(uniform("uBridges"), flatten(BRIDGES))
+        gl.uniform2f(uniform("uCentre"), CENTRE[0], CENTRE[1])
+        gl.uniform2f(uniform("uOrigin"), VIEW.x, VIEW.y)
 
-      const sky = skyOf(weather)
-      const flash = { value: 0 }
-      let storm = null
-      function strike() {
-        gsap
-          .timeline()
-          .to(flash, { value: 1, duration: 0.05 })
-          .to(flash, { value: 0, duration: 0.4 })
-          .to(flash, { value: 0.6, duration: 0.04 }, "+=0.1")
-          .to(flash, { value: 0, duration: 0.6 })
-        storm = gsap.delayedCall(gsap.utils.random(4, 10), strike)
-      }
-      if (sky.storm && !reduce) storm = gsap.delayedCall(2, strike)
+        const sky = skyOf(weather)
+        const flash = { value: 0 }
+        let storm = null
+        function strike() {
+          gsap
+            .timeline()
+            .to(flash, { value: 1, duration: 0.05 })
+            .to(flash, { value: 0, duration: 0.4 })
+            .to(flash, { value: 0.6, duration: 0.04 }, "+=0.1")
+            .to(flash, { value: 0, duration: 0.6 })
+          storm = gsap.delayedCall(gsap.utils.random(4, 10), strike)
+        }
+        if (sky.storm && !reduce) storm = gsap.delayedCall(2, strike)
 
-      function toKm(event) {
-        const box = element.getBoundingClientRect()
-        const perPixel = VIEW.width / box.width
-        return [
-          VIEW.x + (event.clientX - box.left - box.width / 2) * perPixel,
-          VIEW.y - (event.clientY - box.top - box.height / 2) * perPixel,
+        function toKm(event) {
+          const box = element.getBoundingClientRect()
+          const perPixel = VIEW.width / box.width
+          return [
+            VIEW.x + (event.clientX - box.left - box.width / 2) * perPixel,
+            VIEW.y - (event.clientY - box.top - box.height / 2) * perPixel,
+          ]
+        }
+        const mouse = { x: 0, y: 0, strength: 0, target: 0 }
+        function move(event) {
+          const point = toKm(event)
+          mouse.x = point[0]
+          mouse.y = point[1]
+          mouse.target = 1
+        }
+        function leave() {
+          mouse.target = 0
+        }
+        const drops = [
+          [0, 0, -1],
+          [0, 0, -1],
+          [0, 0, -1],
         ]
-      }
-      const mouse = { x: 0, y: 0, strength: 0, target: 0 }
-      function move(event) {
-        const point = toKm(event)
-        mouse.x = point[0]
-        mouse.y = point[1]
-        mouse.target = 1
-      }
-      function leave() {
-        mouse.target = 0
-      }
-      const drops = [
-        [0, 0, -1],
-        [0, 0, -1],
-        [0, 0, -1],
-      ]
-      let next = 0
-      let clock = 0
-      function down(event) {
-        const point = toKm(event)
-        drops[next] = [point[0], point[1], clock]
-        next = (next + 1) % drops.length
-      }
-      if (!reduce) {
-        element.addEventListener("pointermove", move)
-        element.addEventListener("pointerleave", leave)
-        element.addEventListener("pointerdown", down)
-      }
+        let next = 0
+        let clock = 0
+        function down(event) {
+          const point = toKm(event)
+          drops[next] = [point[0], point[1], clock]
+          next = (next + 1) % drops.length
+        }
+        if (!reduce) {
+          element.addEventListener("pointermove", move)
+          element.addEventListener("pointerleave", leave)
+          element.addEventListener("pointerdown", down)
+        }
 
-      let onScreen = false
-      let inView = 0
-      const visibility = new IntersectionObserver(
-        function (entries) {
-          onScreen = entries[0].isIntersecting
-          inView = entries[0].intersectionRatio
-        },
-        { threshold: [0, 0.4] },
-      )
-      visibility.observe(surface)
+        let onScreen = false
+        let inView = 0
+        const visibility = new IntersectionObserver(
+          function (entries) {
+            onScreen = entries[0].isIntersecting
+            inView = entries[0].intersectionRatio
+          },
+          { threshold: [0, 0.4] },
+        )
+        visibility.observe(surface)
 
-      const reveal = { progress: 0 }
-      let revealed = false
-      if (reduce) {
-        reveal.progress = 1
-        revealed = true
-      }
-      let energy = 0
-      let time = 40
-      let flow = 0
-      let width = 0
-      let height = 0
-
-      function render(now, deltaMs) {
-        const step = Math.min(deltaMs, 50) / 1000
-        clock = clock + step
-        if (!onScreen || covered()) return
+        const reveal = { progress: 0 }
+        let revealed = false
         if (reduce) {
-          if (surface.width === width && surface.height === height) return
-        } else {
-          if (!revealed && inView >= 0.4) {
-            revealed = true
-            gsap.to(reveal, { progress: 1, duration: 2.8, ease: "power2.inOut" })
+          reveal.progress = 1
+          revealed = true
+        }
+        let energy = 0
+        let time = 40
+        let flow = 0
+        let width = 0
+        let height = 0
+
+        function render(now, deltaMs) {
+          const step = Math.min(deltaMs, 50) / 1000
+          clock = clock + step
+          if (!onScreen || covered()) return
+          if (reduce) {
+            if (surface.width === width && surface.height === height) return
+          } else {
+            if (!revealed && inView >= 0.4) {
+              revealed = true
+              gsap.to(reveal, { progress: 1, duration: 2.8, ease: "power2.inOut" })
+            }
+            energy = energy + (Math.min(1, speed.current / 40) - energy) * 0.06
+            time = time + step
+            flow = flow + step * (1 + energy * 3)
+            mouse.strength = mouse.strength + (mouse.target - mouse.strength) * 0.08
           }
-          energy = energy + (Math.min(1, speed.current / 40) - energy) * 0.06
-          time = time + step
-          flow = flow + step * (1 + energy * 3)
-          mouse.strength = mouse.strength + (mouse.target - mouse.strength) * 0.08
+          width = surface.width
+          height = surface.height
+
+          const ages = []
+          for (const [x, y, at] of drops) {
+            let age = -1
+            if (at >= 0) age = clock - at
+            ages.push(x, y, age, 0)
+          }
+
+          gl.uniform2f(uniform("uRes"), width, height)
+          gl.uniform3f(uniform("uView"), VIEW.x, VIEW.y, VIEW.width / width)
+          gl.uniform1f(uniform("uDpr"), width / surface.clientWidth)
+          gl.uniform1f(uniform("uTime"), time)
+          gl.uniform1f(uniform("uFlow"), flow)
+          gl.uniform3f(uniform("uMouse"), mouse.x, mouse.y, mouse.strength)
+          gl.uniform4fv(uniform("uDrops"), ages)
+          gl.uniform1f(uniform("uReveal"), reveal.progress)
+          gl.uniform1f(uniform("uNight"), sky.night)
+          gl.uniform1f(uniform("uCloud"), sky.cloud)
+          gl.uniform1f(uniform("uRain"), sky.rain)
+          gl.uniform1f(uniform("uFog"), sky.fog)
+          gl.uniform1f(uniform("uFlash"), flash.value)
+          gl.uniform2f(uniform("uWind"), sky.windX, sky.windY)
+          shader.draw()
         }
-        width = surface.width
-        height = surface.height
+        gsap.ticker.add(render)
 
-        const ages = []
-        for (const [x, y, at] of drops) {
-          let age = -1
-          if (at >= 0) age = clock - at
-          ages.push(x, y, age, 0)
+        return function () {
+          gsap.ticker.remove(render)
+          gsap.killTweensOf([reveal, flash])
+          if (storm) storm.kill()
+          stopSizing()
+          resizing.disconnect()
+          visibility.disconnect()
+          element.removeEventListener("pointermove", move)
+          element.removeEventListener("pointerleave", leave)
+          element.removeEventListener("pointerdown", down)
         }
-
-        gl.uniform2f(uniform("uRes"), width, height)
-        gl.uniform3f(uniform("uView"), VIEW.x, VIEW.y, VIEW.width / width)
-        gl.uniform1f(uniform("uDpr"), width / surface.clientWidth)
-        gl.uniform1f(uniform("uTime"), time)
-        gl.uniform1f(uniform("uFlow"), flow)
-        gl.uniform3f(uniform("uMouse"), mouse.x, mouse.y, mouse.strength)
-        gl.uniform4fv(uniform("uDrops"), ages)
-        gl.uniform1f(uniform("uReveal"), reveal.progress)
-        gl.uniform1f(uniform("uNight"), sky.night)
-        gl.uniform1f(uniform("uCloud"), sky.cloud)
-        gl.uniform1f(uniform("uRain"), sky.rain)
-        gl.uniform1f(uniform("uFog"), sky.fog)
-        gl.uniform1f(uniform("uFlash"), flash.value)
-        gl.uniform2f(uniform("uWind"), sky.windX, sky.windY)
-        shader.draw()
-      }
-      gsap.ticker.add(render)
-
-      return function () {
-        gsap.ticker.remove(render)
-        gsap.killTweensOf([reveal, flash])
-        if (storm) storm.kill()
-        stopSizing()
-        resizing.disconnect()
-        visibility.disconnect()
-        element.removeEventListener("pointermove", move)
-        element.removeEventListener("pointerleave", leave)
-        element.removeEventListener("pointerdown", down)
-      }
+      })
     },
     [weather],
   )

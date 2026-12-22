@@ -2,7 +2,7 @@
 
 import { useEffect, useRef } from "react"
 import gsap from "gsap"
-import { autoSize, covered, fullscreenShader } from "@/gl/gl"
+import { autoSize, covered, fullscreenShader, whenNear } from "@/gl/gl"
 import { TOOL_SHAPES } from "@/gl/shapes"
 import s from "./Toolbox.module.css"
 
@@ -94,97 +94,100 @@ export default function ToolMorph({ index }) {
 
   useEffect(function () {
     const element = canvas.current
-    const shader = fullscreenShader(element, FRAGMENT)
-    if (!shader) return
-    const gl = shader.gl
+    return whenNear(element, function () {
+      const shader = fullscreenShader(element, FRAGMENT)
+      if (!shader) return
+      const gl = shader.gl
 
-    const coarse = window.matchMedia("(hover: none), (pointer: coarse)").matches
-    const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches
-    let scale = 4 / 3
-    if (coarse) scale = 0.75
-    const stopSizing = autoSize(element, gl, scale)
-    gl.clearColor(0, 0, 0, 0)
+      const coarse = window.matchMedia("(hover: none), (pointer: coarse)").matches
+      const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches
+      let scale = 4 / 3
+      if (coarse) scale = 0.75
+      const stopSizing = autoSize(element, gl, scale)
+      gl.clearColor(0, 0, 0, 0)
 
-    const morph = { from: first.current, to: first.current, mix: 0, busy: false, wanted: first.current }
-    function next() {
-      if (morph.busy || morph.wanted === morph.from) return
-      morph.to = morph.wanted
-      if (reduce) {
-        morph.from = morph.to
-        return
-      }
-      morph.busy = true
-      gsap.fromTo(
-        morph,
-        { mix: 0 },
-        {
-          mix: 1,
-          duration: 1.1,
-          ease: "power2.inOut",
-          onComplete: function () {
-            morph.from = morph.to
-            morph.mix = 0
-            morph.busy = false
-            next()
+      const morph = { from: first.current, to: first.current, mix: 0, busy: false, wanted: first.current }
+      function next() {
+        if (morph.busy || morph.wanted === morph.from) return
+        morph.to = morph.wanted
+        if (reduce) {
+          morph.from = morph.to
+          return
+        }
+        morph.busy = true
+        gsap.fromTo(
+          morph,
+          { mix: 0 },
+          {
+            mix: 1,
+            duration: 1.1,
+            ease: "power2.inOut",
+            onComplete: function () {
+              morph.from = morph.to
+              morph.mix = 0
+              morph.busy = false
+              next()
+            },
           },
+        )
+      }
+      control.current = {
+        show: function (wanted) {
+          morph.wanted = wanted
+          next()
         },
-      )
-    }
-    control.current = {
-      show: function (wanted) {
-        morph.wanted = wanted
-        next()
-      },
-    }
+      }
 
-    const tilt = { x: 0, y: 0, targetX: 0, targetY: 0 }
-    function move(event) {
-      tilt.targetX = (event.clientX / window.innerWidth - 0.5) * 0.6
-      tilt.targetY = (event.clientY / window.innerHeight - 0.5) * 0.4
-    }
-    function leave() {
-      tilt.targetX = 0
-      tilt.targetY = 0
-    }
-    window.addEventListener("pointermove", move, { passive: true })
-    document.documentElement.addEventListener("pointerleave", leave)
+      const tilt = { x: 0, y: 0, targetX: 0, targetY: 0 }
+      function move(event) {
+        tilt.targetX = (event.clientX / window.innerWidth - 0.5) * 0.6
+        tilt.targetY = (event.clientY / window.innerHeight - 0.5) * 0.4
+      }
+      function leave() {
+        tilt.targetX = 0
+        tilt.targetY = 0
+      }
+      window.addEventListener("pointermove", move, { passive: true })
+      document.documentElement.addEventListener("pointerleave", leave)
 
-    let visible = false
-    const visibility = new IntersectionObserver(function (entries) {
-      visible = entries[0].isIntersecting
+      let visible = false
+      const visibility = new IntersectionObserver(function (entries) {
+        visible = entries[0].isIntersecting
+      })
+      visibility.observe(element)
+
+      let time = 0
+      function render(now, deltaMs) {
+        if (!visible || covered()) return
+        if (!reduce) time = time + Math.min(deltaMs, 50) / 1000
+        tilt.x = tilt.x + (tilt.targetX - tilt.x) * 0.06
+        tilt.y = tilt.y + (tilt.targetY - tilt.y) * 0.06
+        gl.clear(gl.COLOR_BUFFER_BIT)
+        gl.uniform2f(shader.uniform("uRes"), element.width, element.height)
+        gl.uniform1f(shader.uniform("uFrom"), morph.from)
+        gl.uniform1f(shader.uniform("uTo"), morph.to)
+        gl.uniform1f(shader.uniform("uMix"), morph.mix)
+        gl.uniform2f(shader.uniform("uTilt"), tilt.x, tilt.y)
+        gl.uniform1f(shader.uniform("uTime"), time)
+        shader.draw()
+      }
+      gsap.ticker.add(render)
+
+      return function () {
+        gsap.ticker.remove(render)
+        gsap.killTweensOf(morph)
+        stopSizing()
+        visibility.disconnect()
+        window.removeEventListener("pointermove", move)
+        document.documentElement.removeEventListener("pointerleave", leave)
+        control.current = null
+      }
     })
-    visibility.observe(element)
-
-    let time = 0
-    function render(now, deltaMs) {
-      if (!visible || covered()) return
-      if (!reduce) time = time + Math.min(deltaMs, 50) / 1000
-      tilt.x = tilt.x + (tilt.targetX - tilt.x) * 0.06
-      tilt.y = tilt.y + (tilt.targetY - tilt.y) * 0.06
-      gl.clear(gl.COLOR_BUFFER_BIT)
-      gl.uniform2f(shader.uniform("uRes"), element.width, element.height)
-      gl.uniform1f(shader.uniform("uFrom"), morph.from)
-      gl.uniform1f(shader.uniform("uTo"), morph.to)
-      gl.uniform1f(shader.uniform("uMix"), morph.mix)
-      gl.uniform2f(shader.uniform("uTilt"), tilt.x, tilt.y)
-      gl.uniform1f(shader.uniform("uTime"), time)
-      shader.draw()
-    }
-    gsap.ticker.add(render)
-
-    return function () {
-      gsap.ticker.remove(render)
-      gsap.killTweensOf(morph)
-      stopSizing()
-      visibility.disconnect()
-      window.removeEventListener("pointermove", move)
-      document.documentElement.removeEventListener("pointerleave", leave)
-      control.current = null
-    }
   }, [])
 
   useEffect(
     function () {
+      first.current = index
       if (control.current) control.current.show(index)
     },
     [index],

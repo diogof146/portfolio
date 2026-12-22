@@ -13,7 +13,33 @@ function compile(gl, type, source) {
   return shader
 }
 
+const built = new WeakMap()
+
 export function fullscreenShader(canvas, fragment, options) {
+  if (built.has(canvas)) return built.get(canvas)
+  const shader = buildShader(canvas, fragment, options)
+  if (shader) built.set(canvas, shader)
+  return shader
+}
+
+export function whenNear(element, start) {
+  let stop = null
+  const observer = new IntersectionObserver(
+    function (entries) {
+      if (!entries[0].isIntersecting) return
+      observer.disconnect()
+      stop = start()
+    },
+    { rootMargin: "900px 0px" },
+  )
+  observer.observe(element)
+  return function () {
+    observer.disconnect()
+    if (stop) stop()
+  }
+}
+
+function buildShader(canvas, fragment, options) {
   let derivatives = false
   if (options && options.derivatives) derivatives = true
   let premultiplied = true
@@ -135,18 +161,21 @@ export function whenLoaded(image) {
   })
 }
 
-export function coverFromImage(image, aspect, width) {
-  return whenLoaded(image)
-    .then(function () {
-      return image.decode().catch(function () {})
-    })
-    .then(function () {
-      const canvas = cropToCanvas(image, aspect, width)
-      const pixels = canvas.getContext("2d").getImageData(0, 0, canvas.width, canvas.height)
-      canvas.width = 0
-      canvas.height = 0
-      return pixels
-    })
+export async function coverFromImage(image, aspect, width) {
+  await whenLoaded(image)
+  const response = await fetch(image.currentSrc || image.src)
+  const file = await response.blob()
+  const upright = { imageOrientation: "flipY" }
+  const whole = await createImageBitmap(file, upright)
+  if (Math.abs(whole.width / whole.height - aspect) < 0.02) return whole
+
+  const cropWidth = Math.min(whole.width, whole.height * aspect)
+  const cropHeight = cropWidth / aspect
+  const left = (whole.width - cropWidth) / 2
+  const top = (whole.height - cropHeight) / 2
+  whole.close()
+  const size = { resizeWidth: width, resizeHeight: Math.round(width / aspect), resizeQuality: "medium" }
+  return createImageBitmap(file, left, top, cropWidth, cropHeight, { ...upright, ...size })
 }
 
 export function loadCover(src, aspect, width) {

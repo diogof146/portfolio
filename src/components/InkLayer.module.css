@@ -10,3 +10,7 @@
 .canvas[data-on="true"] {
   opacity: 1;
 }
+
+.canvas[data-full="true"] {
+  opacity: 0;
+}

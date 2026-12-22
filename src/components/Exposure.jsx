@@ -59,7 +59,9 @@ export default function Exposure({ lang, children }) {
         const context = element.getContext("2d")
         context.setTransform(1, 0, 0, 1, 0, 0)
         context.clearRect(0, 0, element.width, element.height)
-        if (hold.progress <= 0.001) return
+        const visible = hold.progress > 0.001
+        element.style.display = visible ? "" : "none"
+        if (!visible) return
         context.setTransform(hold.ratio, 0, 0, hold.ratio, 0, 0)
         context.fillStyle = hold.fill
 

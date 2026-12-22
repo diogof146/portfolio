@@ -1,7 +1,6 @@
 import { getDictionary } from "@/content/lang"
 import SiteFooter from "@/components/SiteFooter"
 import ContourLines from "@/components/ContourLines"
-import DuotoneFilter from "@/components/DuotoneFilter"
 import Reveals from "@/components/Reveals"
 import OffTheClockHero from "@/components/OffTheClockHero"
 import RightNow from "@/components/RightNow"
@@ -26,7 +25,6 @@ export default async function About({ params }) {
 
   return (
     <>
-      <DuotoneFilter />
       <div className={s.glows} aria-hidden="true">
         <span className={s.glowA} />
         <span className={s.glowB} />

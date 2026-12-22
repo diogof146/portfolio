@@ -6,3 +6,10 @@
   height: 100%;
   pointer-events: none;
 }
+
+@media (hover: none), (pointer: coarse) {
+  .lines {
+    bottom: auto;
+    height: 100lvh;
+  }
+}
