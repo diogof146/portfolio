@@ -35,4 +35,13 @@ export const stackKinds = {
   Python: "language",
   Pygame: "library",
   CLI: "interface",
+  TypeScript: "language",
+  "three.js": "library",
+  SonarQube: "quality",
+  "Android SDK": "framework",
+  SQLite: "database",
+  osmdroid: "library",
+  NumPy: "library",
+  pandas: "library",
+  "scikit-learn": "library",
 }

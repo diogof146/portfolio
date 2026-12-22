@@ -165,6 +165,7 @@
       "app": "App",
       "backend": "Backend",
       "tools": "Tools",
+      "ai": "AI",
       "cli": "CLI"
     },
     "links": {
@@ -228,6 +229,232 @@
             "Unity": "The engine: rendering, physics, the Animator, enemy navigation, and VFX Graph for the effects.",
             "C#": "86 scripts: combat, the boss's timeline, enemy AI, the skill tree, saving, menus and audio.",
             "Blender": "The Elegy, the boss arena, smaller props like trees and the pages, and keyframed animations for the player and the boss."
+          }
+        }
+      },
+      "studymatch": {
+        "line": "Platform that forms balanced student groups",
+        "description": "A university platform that forms balanced student groups from grades, attendance and a personality test, with tutoring, chat and timetables around them. Built by a team of four with Spring Boot, React and PostgreSQL.",
+        "case": {
+          "role": "Team of four: led the backend, group matching, testing and CI",
+          "sections": [
+            {
+              "title": "The brief",
+              "body": [
+                "StudyMatch forms student groups for university assignments. Groups are usually made by friendship or by whoever's left, and the brief asked for a platform that forms them from what the university knows about each student. It left the hard parts open: how to describe a first-year student who has no grades yet, and how to turn all of that into good groups.",
+                "It was the Software Quality project in the first semester of my third year, built by four of us from October to December 2026. The requirements came in three sprints, each one adding to the last, and version 1.0.0 came out on 6 December.",
+                "I led the backend, from the domain model and the architecture to most of its features, and wrote the group matching, the timetable solver and the backend of the real-time chat, which runs over WebSocket. I also set up the functional and non-functional testing: the frameworks, SonarQube, the CI pipeline and the checks every pull request had to pass before it could reach main."
+              ]
+            },
+            {
+              "title": "Forming the groups",
+              "body": [
+                "A first-year has no grades and no attendance yet, so every student starts with a short personality test: 20 statements, about three minutes, once a year. It measures the Big Five traits. From then on, a student is described by three things: their grades in related subjects, their attendance and their personality.",
+                "Generating groups starts by splitting the class by attendance, so the students who come to every lesson end up together. Inside each part, a search looks for the grouping with the lowest cost, a sum of weighted penalties. Grades only count through each group's average, and the averages should be as close as possible, so no group is stacked or doomed from the start. The personality penalties come from research on teams: a second student low in agreeableness in the same group costs much more than the first, and a group with no extraverts, or with three or more, pays for it.",
+                "I compared about 25 algorithms on that cost before picking one, all with the same time limit: simulated annealing, ant colonies, a genetic algorithm and about twenty more. A hybrid bee colony won: an artificial bee colony that sometimes accepts a worse grouping, the way annealing does. On classes none of them had been tuned on, it beat annealing on 27 of 30, and its lead grew with the class, to about 6% on 120 students.",
+                "Every group comes with a summary of what made it, so the teacher can see why it looks the way it does, and students only see their groups after the teacher confirms them."
+              ]
+            },
+            {
+              "title": "Beyond the brief",
+              "body": [
+                "The brief asked for student profiles, automatic groups and at least two ideas of our own. We kept going. Students in the top 5% of a subject can apply to tutor it, and once its teacher approves them, they run StudyRooms: study sessions on Google Meet that other students join and rate. Tutors earn certificates as PDFs with a QR code that anyone can check. Every group also gets its own chat, in real time, with mentions, files, reactions and stickers drawn for StudyMatch.",
+                "Staff can generate the semester's timetable automatically. The solver started in the Artificial Intelligence module, as my entry to a weekly challenge, and it won that week. I ported it to Java for StudyMatch, where the slots are half an hour instead of two hours. There's also a 3D map of the campus that shows the way to your next class, missions that pay coins to spend in a daily store, a helpdesk, seven languages, and themes in any colour, light or dark."
+              ]
+            },
+            {
+              "title": "How it's built",
+              "stack": true,
+              "body": [
+                "The backend is a Spring Boot REST API on Java 21, with PostgreSQL behind it. Every request takes the same path: security filters check the session, the CSRF token and the account's state, the controller checks the role and the input, and a service applies the rules. Rules about a single object live in the object itself (a StudyRoom can't start in the past), and rules that need the database live in the services. That's why an integration test can check a whole use case with one HTTP call.",
+                "The frontend is React with TypeScript, built with Vite, and every page uses the same set of components we made for it. Chat messages arrive over a WebSocket, the campus map is three.js, and i18next handles the languages. It isn't hosted anywhere: PostgreSQL and a test mail server run in Docker, and the app runs locally."
+              ]
+            },
+            {
+              "title": "Testing it",
+              "body": [
+                "This was a Software Quality project, so the last sprint was about evidence: unit, integration and load tests, coverage, static analysis and a basic security check. By the release there were 3,572 backend tests and 1,172 frontend tests, covering 97.5% of the lines. CI tested every pull request into main, and a merge needed an approval and SonarQube's checks. SonarQube's last scan of main gave reliability, security and maintainability an A, with no open issues.",
+                "The JMeter load test found the slow spot: the student directory ran 1,331 SQL statements for one login and one search on a full year of data. Now it runs 59, and a search went from 376 ms to 39 ms.",
+                "The brief asked for one OWASP ZAP scan and one manual security test. We ran ZAP as every role, at two strengths, over all 199 endpoints, tried SQL injection with sqlmap, and attacked the sessions, CSRF, other people's data and the chat's WebSocket by hand. Trivy and npm audit checked the dependencies for known vulnerabilities, gitleaks went through every commit looking for secrets, and CodeQL analysed the code on pull requests into main. That turned up 8 real problems, and all of them were fixed."
+              ]
+            },
+            {
+              "title": "Looking back",
+              "body": [
+                "Testing was the new part for me, all of it: unit, integration, load and security tests, and the metrics around them. I already knew how to make software. StudyMatch taught me how to make good software, and I hold my own code to a higher standard since.",
+                "The hardest part was knowing when to stop adding features. We wrote about 230,000 lines in two months, so time was always tight. Still, it went well, and it's the project I'm proudest of: for how far we took the idea, and for the backend, which I think is genuinely well built."
+              ]
+            }
+          ],
+          "layers": {
+            "Java": "The backend: the rules, the group matching and the timetable solver.",
+            "Spring Boot": "The REST API, database access through JPA, the chat's WebSocket and the emails.",
+            "Spring Security": "Sessions, CSRF protection and role checks on the endpoints and the WebSocket.",
+            "PostgreSQL": "Where everything is stored.",
+            "React": "The app: pages for students, teachers, staff and admins, the chat and the dashboards.",
+            "TypeScript": "The frontend's language, from the pages to the API client.",
+            "three.js": "The 3D map of the campus, through React Three Fiber.",
+            "SonarQube": "Coverage, bugs, duplication and complexity on every pull request, with a check that has to pass before a merge."
+          }
+        }
+      },
+      "ai-challenges": {
+        "line": "Eight AI challenges, played against the rest of the class",
+        "description": "Eight weekly challenges from the Artificial Intelligence module, from the travelling salesman to a chess agent that learned by playing itself. Every solution competed against the rest of the class. Five of mine won and one tied for first.",
+        "case": {
+          "role": "Team of three: every solution we submitted was mine",
+          "sections": [
+            {
+              "title": "One a week",
+              "body": [
+                "Every week in the Artificial Intelligence module we got a problem and a starter file with a blank part to fill in. Then the solutions from the whole class competed against each other. There were eight between September and December 2026: the travelling salesman, tic-tac-toe on boards of any size, mazes, university timetables, job shop scheduling, house prices, customer segments and chess.",
+                "We were a team of three, and each week we submitted the solution that did best in our own tests. It was mine every time, and two of them (the mazes and the timetables) also took an idea from a teammate's version. Five of the eight won: the mazes, the timetables, job shop, house prices and chess. The travelling salesman tied for first, tic-tac-toe came third, and customer segments never got a ranking."
+              ]
+            },
+            {
+              "title": "Chess",
+              "body": [
+                "This one is my favourite. It was a challenge at my request, and the assignment opens with \"You asked for it so… there we go\".",
+                "The agent scores a position with 498 features, and the rule was that their weights had to start at zero and be learned by playing against itself. Mine trained for about 7 hours, over 49,994 games. By the end it valued a knight at about four pawns and a queen at almost thirteen, without anyone telling it what they were worth.",
+                "The tournament's own search only looks two moves ahead, one for each side. That isn't enough to see forks or long recaptures: if a trade goes on for four captures, it stops counting halfway. Nothing in the rules stopped the scoring function from searching too, and the teacher confirmed it was allowed, so mine runs a deeper search of its own for up to 1.8 seconds a move. In the class tournament it played 96 games: 95 wins, 1 draw and no losses. It also holds its own against Stockfish limited to 2400."
+              ]
+            },
+            {
+              "title": "Down to milliseconds",
+              "body": [
+                "In the maze challenge, every correct solution finds an equally good path, so speed decides. Entering a cell costs the same from every side, so the first time the search reaches a cell is already the cheapest way there, and it never has to check it again. The agent also picks one of three searches depending on the map. It's about 40 times faster than a textbook Dijkstra, and it won with 1.20 ms for all the maps, against 1.28 ms for second place.",
+                "The timetables weren't as close. Seven groups found the best possible timetable in every case, and mine did it in 50.6 ms, against 228 ms for the next one. That solver is where StudyMatch's timetables come from. In job shop scheduling, everyone had 2 seconds to order the work on a set of machines, and mine won by 0.16 points: 19.27% above the lower bound, against 19.43%."
+              ]
+            },
+            {
+              "title": "Buying houses",
+              "body": [
+                "House Investor came in two parts: train a model to predict what houses in California are worth, then use it to spend a budget on a list of houses for sale. Buying everything that looks underpriced loses money, even though it sounds right. The best bargains on the list are mostly the houses the model got wrong.",
+                "So mine also predicts how wrong it's likely to be about each house, and the less sure it is, the more it trusts the asking price. It won with an average return of 12.90%, against 10.00% for second place and 7.68% for third."
+              ]
+            },
+            {
+              "title": "The ones that got away",
+              "body": [
+                "The travelling salesman was the first challenge, and we tied for first even though my solver went over the 8-second limit. I rewrote it afterwards. On maps of 75 cities it went from 37.6 seconds to 0.21, and the routes came out slightly shorter.",
+                "In tic-tac-toe we finished six points behind the winner. Once my agent had proved that a position was lost, it stopped looking for a win and only tried to hold out, even against opponents that would have let it back into the game. Two more wins would have tied us for first."
+              ]
+            },
+            {
+              "title": "How it's built",
+              "stack": true,
+              "body": [
+                "It's all Python, and most of the agents only use the standard library. The two machine learning challenges use NumPy, pandas and scikit-learn, and chess uses NumPy and python-chess.",
+                "We never knew what the other groups would submit, so most weeks had their own test opponents, problem generators and benchmarks, and versions were always compared on the same cases. For the timetables I also worked out the true best answer for 3,253 test cases with OR-Tools, and the solver matched every one. The tic-tac-toe and chess agents can be played in the terminal, straight from the repo."
+              ]
+            }
+          ],
+          "layers": {
+            "Python": "Every agent, and the benchmarks and test opponents around them.",
+            "NumPy": "The numbers behind the chess features and the machine learning challenges.",
+            "pandas": "The tables of houses and customers.",
+            "scikit-learn": "The models that predict house prices and how sure to be of them."
+          }
+        }
+      },
+      "android-apps": {
+        "line": "Student Hub and three smaller Android apps",
+        "description": "Four Android apps from the Mobile Applications Laboratory module, written in Java. The biggest is Student Hub, with a timetable, live weather, notes and a campus map that knows when you arrive.",
+        "case": {
+          "role": "Solo",
+          "sections": [
+            {
+              "title": "Four apps",
+              "body": [
+                "I made these for the Mobile Applications Laboratory module, from October to December 2026, in the first semester of my third year. They're written in Java with the Android SDK. Student Hub is the main one and grew through the semester. The others are a calculator, a sports catalogue and Brands, the practical exam, which had to be done in 90 minutes."
+              ]
+            },
+            {
+              "title": "Student Hub",
+              "body": [
+                "Student Hub is an app for students at UPT, my university. What I like about it is that it covers a bit of everything an Android app needs, in one place: threads, network, storage and sensors.",
+                "The timetable syncs in the background. The weather is live from Open-Meteo, with a banner when the phone goes offline, and an explorer shows the forecast by week and by hour and compares Porto, Lisbon and Faro. Notes are saved in SQLite and can be exported to JSON and imported back.",
+                "The campus map follows your location. When you get within 150 metres of UPT, the phone vibrates and welcomes you to the campus, and shaking it brings the map back there. There's also a touch lab that recognises taps, long presses, drags, flings and pinches."
+              ]
+            },
+            {
+              "title": "The main thread",
+              "body": [
+                "The most interesting part was handling threads myself. In JavaScript, I call an async function and the rest is mostly done for me. On Android, only the main thread can touch the screen, and it can't be the one waiting for the network. So the work goes to another thread, and I have to hand the result back to the main one before it can show up.",
+                "Student Hub has a test on purpose, so you can see the difference. You start the timetable sync and keep pressing a \"Tap me\" button: the counter keeps going up, because the sync runs on its own thread. Then \"Block UI\", in the menu, does it the wrong way: it holds the main thread for 6 seconds, and the app freezes until it's done."
+              ]
+            },
+            {
+              "title": "The other three",
+              "body": [
+                "The calculator was the first. It has a history you can undo and redo, and its own layout for landscape.",
+                "Sports is a catalogue saved in SQLite. You can add sports, sort them by name or by views, double-tap a picture to like it and find where to play it in Porto on a map. Each one also checks the weather and says if it's a good day to play outdoors. Brands is a row of logos to scroll through, and it counts how many times each one was opened."
+              ]
+            },
+            {
+              "title": "How it's built",
+              "stack": true,
+              "body": [
+                "The layouts are XML, and the bigger screens keep their data in a ViewModel, so turning the phone doesn't lose it or start the download again. The map is OpenStreetMap through osmdroid, which doesn't need an API key. Everything runs on Android 7.0 or newer."
+              ]
+            }
+          ],
+          "layers": {
+            "Java": "The language of all four apps.",
+            "Android SDK": "The screens, the threads, the sensors and the location.",
+            "SQLite": "The notes, the sports and the brands, saved on the phone.",
+            "osmdroid": "The campus map, drawn from OpenStreetMap."
+          }
+        }
+      },
+      "minigames": {
+        "line": "Eleven small games, 90 minutes each",
+        "description": "A collection of eleven small games made in Unity, each one in 90 minutes: a kart race, a bank to defend, a turn-based battle, table tennis and more. One menu opens them all.",
+        "case": {
+          "role": "Solo: design, code, models",
+          "sections": [
+            {
+              "title": "90 minutes each",
+              "body": [
+                "In July 2026 I gave myself a challenge: make a game in 90 minutes, without the internet, and then make another one. Five days later I had eleven.",
+                "I picked games with little in common, because each one teaches me something different: physics in one, enemies that find their own way in another, turns, laps, shooting. Air Combat could have been another 2D game with things falling from the sky, but Fruits was already about that, so I made it in 3D for fun.",
+                "Most of them use basic shapes. In 90 minutes, the time goes into the mechanics."
+              ]
+            },
+            {
+              "title": "The eleven games",
+              "body": [
+                "Some take seconds to understand. In Fruits you catch apples and jump over tires, in Robots you have to reach a door before the red robot runs into you, and Table Tennis goes to five points. Karts is three laps against three opponents. In Air Combat you shoot UFOs down before one reaches the ground.",
+                "Others have more steps. In Saboteur you look for two keys in the dark, plant a bomb and have ten seconds to get out. In Mob House you find a gun and a key without the guards seeing you first. Assault sends you to the roof of a warehouse for bullets, so you can shoot the door down and get in. Turn Battle is three pieces against three on a chessboard, in a random turn order. In Stealth, the last one I made, you look down on a building with four guards and have to find a key, steal a document and get out."
+              ]
+            },
+            {
+              "title": "Far West Bank",
+              "body": [
+                "This is the one I have the most fun with. There are doors on every side of you, and every three seconds someone comes through one of them. You shoot the burglars and let the clients deposit their money until you have $1000.",
+                "It works because you can never stand still. You keep walking and turning to find out which door opened, and then you have two seconds to see who it is and decide. A burglar takes all the money you have so far, and shooting a client ends the game."
+              ]
+            },
+            {
+              "title": "How it's built",
+              "stack": true,
+              "body": [
+                "The rival karts, the guards in Assault and Stealth and the pieces in Turn Battle find their way with Unity's NavMesh. Raycasts do the aiming, and they're also how the guards in Mob House and Stealth see you. The ones in Stealth switch between three states: they patrol, chase you when they see you, and stop to shoot when they're close. In Karts, your position in the race is worked out live, by sorting the four karts by lap, then by checkpoint, then by the distance to the next one.",
+                "I made every 3D model myself in Blender: the plane, the karts, the robots, the guns, down to the doors and the keys."
+              ]
+            },
+            {
+              "title": "One menu",
+              "body": [
+                "The games started out separate, so I added a menu that plays a clip of each one and shows its controls. Esc takes you back to it.",
+                "Putting them together also means that one game can't leave a mess for the next. Far West Bank makes gravity about four times stronger and puts it back when the game ends. But Esc lets you leave in the middle, so the menu puts it back too, or the next game would feel much heavier."
+              ]
+            }
+          ],
+          "layers": {
+            "Unity": "The physics, the NavMesh, the animated doors and the menu.",
+            "C#": "More than 70 scripts, with a folder for each game.",
+            "Blender": "Every 3D model in the eleven games."
           }
         }
       },
@@ -497,6 +724,13 @@
                 "The first time I opened it on my iPhone, every dark section was washed out to a pale cyan. On my computer it looked fine, even in Safari's engine. The cause was the canvas that draws the contour lines, which covers the whole page. Between the lines, it drew the line colour at zero opacity. Every other browser treated that as invisible, but Safari on the iPhone still added the colour, so the pale cyan spread over everything. Now the canvases store each colour already multiplied by its opacity (premultiplied alpha), so zero opacity means no colour at all. That fix turned the project pictures black in Safari, so the one canvas that draws the ink still works the old way.",
                 "Going through every page with only the keyboard found a worse one: on a computer, Tab couldn't reach anything after the toolbox. The animations that reveal things as you scroll hid them in a way that also put them out of Tab's reach, so now they only fade them in. The guitar tab alone was over 60 Tab stops; now it's one, and the arrow keys move between notes. Lighthouse gives accessibility 100 on every page except home, where the faint words in the statement are faint on purpose."
               ]
+            },
+            {
+              "title": "Still going",
+              "body": [
+                "Next.js and React were new to me in the first version, and the site still runs on them. In this one, the new part was WebGL and GSAP.",
+                "There's no final version of this site. It's like my Neovim config: I keep changing it, and I don't plan to stop."
+              ]
             }
           ],
           "layers": {
@@ -636,7 +870,8 @@
       "styling": "Styling",
       "library": "Library",
       "method": "Method",
-      "interface": "Interface"
+      "interface": "Interface",
+      "quality": "Quality"
     },
     "archive": {
       "intro": "Everything I've built, from my first Python program to the work I now do.",

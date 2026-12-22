@@ -165,6 +165,7 @@
       "app": "App",
       "backend": "Backend",
       "tools": "Ferramentas",
+      "ai": "IA",
       "cli": "CLI"
     },
     "links": {
@@ -228,6 +229,232 @@
             "Unity": "O motor: renderização, física, o Animator, a navegação dos inimigos e o VFX Graph para os efeitos.",
             "C#": "86 scripts: combate, a linha temporal do boss, a IA dos inimigos, a árvore de habilidades, gravação, menus e áudio.",
             "Blender": "A Elegy, a arena do boss, objetos mais pequenos como árvores e as páginas, e as animações por keyframes do jogador e do boss."
+          }
+        }
+      },
+      "studymatch": {
+        "line": "Plataforma que forma grupos de estudantes equilibrados",
+        "description": "Uma plataforma universitária que forma grupos de estudantes equilibrados a partir das notas, da assiduidade e de um teste de personalidade, com tutorias, chat e horários à volta. Feita por uma equipa de quatro com Spring Boot, React e PostgreSQL.",
+        "case": {
+          "role": "Equipa de quatro: liderei o backend, a formação de grupos, os testes e a CI",
+          "sections": [
+            {
+              "title": "O enunciado",
+              "body": [
+                "O StudyMatch forma grupos de estudantes para trabalhos da universidade. Os grupos costumam fazer-se por amizade ou com quem sobra, e o enunciado pedia uma plataforma que os formasse a partir do que a universidade sabe sobre cada estudante. Deixava em aberto as partes difíceis: como descrever um estudante do 1.º ano que ainda não tem notas, e como transformar tudo isso em bons grupos.",
+                "Foi o projeto de Qualidade de Software no 1.º semestre do 3.º ano, feito por quatro de nós entre outubro e dezembro de 2026. Os requisitos chegaram em três sprints, cada um a acrescentar ao anterior, e a versão 1.0.0 saiu a 6 de dezembro.",
+                "Liderei o backend, do modelo de domínio e da arquitetura à maior parte das funcionalidades, e fiz o algoritmo de formação de grupos, o solver dos horários e o backend do chat em tempo real, que funciona por WebSocket. Também montei os testes funcionais e não funcionais: as frameworks, o SonarQube, a pipeline de CI e as verificações que cada pull request tinha de passar antes de chegar ao main."
+              ]
+            },
+            {
+              "title": "Formar os grupos",
+              "body": [
+                "Um estudante do 1.º ano ainda não tem notas nem assiduidade, por isso todos começam com um pequeno teste de personalidade: 20 afirmações, cerca de três minutos, uma vez por ano. Mede os traços do Big Five. A partir daí, cada estudante é descrito por três coisas: as notas em cadeiras relacionadas, a assiduidade e a personalidade.",
+                "Gerar os grupos começa por dividir a turma pela assiduidade, para que os estudantes que vão a todas as aulas fiquem juntos. Dentro de cada parte, uma pesquisa procura o agrupamento com o menor custo, uma soma de penalizações com pesos. As notas só contam através da média de cada grupo, e as médias devem ficar o mais próximas possível, para que nenhum grupo fique demasiado forte ou condenado à partida. As penalizações de personalidade vêm de estudos sobre equipas: um segundo estudante com pouca amabilidade no mesmo grupo custa muito mais do que o primeiro, e um grupo sem extrovertidos, ou com três ou mais, paga por isso.",
+                "Comparei cerca de 25 algoritmos com esse custo antes de escolher um, todos com o mesmo limite de tempo: simulated annealing, ant colony, um algoritmo genético e mais uns vinte. Ganhou um artificial bee colony híbrido, que às vezes aceita um agrupamento pior, como faz o annealing. Em turmas que nenhum deles tinha visto durante a afinação, ganhou ao annealing em 27 de 30, e a vantagem cresceu com a turma, até cerca de 6% com 120 estudantes.",
+                "Cada grupo vem com um resumo do que o formou, para o docente perceber porque é que ficou assim, e os estudantes só veem os grupos depois de o docente os confirmar."
+              ]
+            },
+            {
+              "title": "Para além do enunciado",
+              "body": [
+                "O enunciado pedia perfis de estudantes, grupos automáticos e pelo menos duas ideias nossas. Não parámos aí. Os estudantes no top 5% de uma cadeira podem candidatar-se a dar tutoria nela e, depois de o docente os aprovar, dão StudyRooms: sessões de estudo no Google Meet a que os outros estudantes se juntam e que depois avaliam. Os tutores ganham certificados em PDF com um QR code que qualquer pessoa pode verificar. Cada grupo tem também o seu próprio chat, em tempo real, com menções, ficheiros, reações e stickers desenhados para o StudyMatch.",
+                "Os funcionários podem gerar o horário do semestre automaticamente. O solver nasceu na cadeira de Inteligência Artificial, como a minha entrega para um desafio semanal, e ganhou nessa semana. Passei-o para Java para o StudyMatch, onde os blocos são de meia hora em vez de duas horas. Há também um mapa 3D do campus que mostra o caminho até à próxima aula, missões que dão moedas para gastar numa loja diária, um helpdesk, sete línguas e temas de qualquer cor, claros ou escuros."
+              ]
+            },
+            {
+              "title": "Como foi feito",
+              "stack": true,
+              "body": [
+                "O backend é uma API REST em Spring Boot com Java 21, com PostgreSQL por trás. Cada pedido segue o mesmo caminho: os filtros de segurança verificam a sessão, o token CSRF e o estado da conta, o controller verifica o papel e os dados recebidos, e um service aplica as regras. As regras sobre um só objeto ficam no próprio objeto (uma StudyRoom não pode começar no passado), e as que precisam da base de dados ficam nos services. É por isso que um teste de integração consegue verificar um caso de uso inteiro com um só pedido HTTP.",
+                "O frontend é em React com TypeScript, feito com Vite, e todas as páginas usam o mesmo conjunto de componentes, feito por nós. As mensagens do chat chegam por WebSocket, o mapa do campus é em three.js e o i18next trata das línguas. Não está alojado em lado nenhum: o PostgreSQL e um servidor de email de teste correm em Docker, e a aplicação corre localmente."
+              ]
+            },
+            {
+              "title": "Pô-lo à prova",
+              "body": [
+                "Era um projeto de Qualidade de Software, por isso o último sprint foi sobre provas: testes unitários, de integração e de carga, cobertura, análise estática e uma avaliação básica de segurança. Na versão final havia 3.572 testes no backend e 1.172 no frontend, a cobrir 97,5% das linhas. A CI testava cada pull request para o main, e um merge precisava de uma aprovação e das verificações do SonarQube. A última análise do SonarQube ao main deu A em fiabilidade, segurança e manutenibilidade, sem issues em aberto.",
+                "O teste de carga com JMeter encontrou o ponto lento: o diretório de estudantes corria 1.331 instruções SQL para um login e uma pesquisa, com um ano inteiro de dados. Agora corre 59, e uma pesquisa passou de 376 ms para 39 ms.",
+                "O enunciado pedia uma análise com o OWASP ZAP e um teste de segurança manual. Corremos o ZAP como cada papel, em duas intensidades, sobre os 199 endpoints, tentámos SQL injection com o sqlmap e atacámos à mão as sessões, o CSRF, os dados de outras pessoas e o WebSocket do chat. O Trivy e o npm audit procuraram vulnerabilidades conhecidas nas dependências, o gitleaks procurou segredos em todos os commits, e o CodeQL analisou o código nos pull requests para o main. Isso encontrou 8 problemas reais, e foram todos corrigidos."
+              ]
+            },
+            {
+              "title": "Em retrospetiva",
+              "body": [
+                "Os testes foram a parte nova para mim, todos eles: unitários, de integração, de carga e de segurança, e as métricas à volta deles. Eu já sabia fazer software. O StudyMatch ensinou-me a fazer bom software, e desde então exijo muito mais do meu próprio código.",
+                "A parte mais difícil foi saber quando parar de acrescentar funcionalidades. Escrevemos cerca de 230 mil linhas em dois meses, por isso o tempo esteve sempre apertado. Mesmo assim correu bem, e é o projeto de que mais me orgulho: pelo quão longe levámos a ideia e pelo backend, que acho que está mesmo bem feito."
+              ]
+            }
+          ],
+          "layers": {
+            "Java": "O backend: as regras, a formação de grupos e o solver dos horários.",
+            "Spring Boot": "A API REST, o acesso à base de dados com JPA, o WebSocket do chat e os emails.",
+            "Spring Security": "Sessões, proteção CSRF e verificação de papéis nos endpoints e no WebSocket.",
+            "PostgreSQL": "Onde tudo fica guardado.",
+            "React": "A aplicação: páginas para estudantes, docentes, funcionários e administradores, o chat e as dashboards.",
+            "TypeScript": "A linguagem do frontend, das páginas ao cliente da API.",
+            "three.js": "O mapa 3D do campus, através do React Three Fiber.",
+            "SonarQube": "Cobertura, bugs, duplicação e complexidade em cada pull request, com uma verificação que tem de passar antes do merge."
+          }
+        }
+      },
+      "ai-challenges": {
+        "line": "Oito desafios de IA, contra o resto da turma",
+        "description": "Oito desafios semanais da cadeira de Inteligência Artificial, do Travelling Salesman a um agente de xadrez que aprendeu sozinho, em jogos contra si próprio. Todas as soluções competiram contra o resto da turma. Cinco das minhas ganharam e uma empatou em primeiro.",
+        "case": {
+          "role": "Equipa de três: todas as soluções que entregámos foram minhas",
+          "sections": [
+            {
+              "title": "Um por semana",
+              "body": [
+                "Todas as semanas, em Inteligência Artificial, recebíamos um problema e um ficheiro inicial com uma parte por preencher. Depois, as soluções da turma toda competiam umas contra as outras. Foram oito, entre setembro e dezembro de 2026: o Travelling Salesman, o jogo do galo em tabuleiros de qualquer tamanho, labirintos, horários da universidade, job shop scheduling, preços de casas, segmentos de clientes e xadrez.",
+                "Éramos uma equipa de três, e todas as semanas entregávamos a solução que se saía melhor nos nossos testes. Foi sempre a minha, e duas delas (a dos labirintos e a dos horários) levaram também uma ideia da versão de um colega. Cinco das oito ganharam: labirintos, horários, job shop, preços de casas e xadrez. O Travelling Salesman empatou em primeiro, o jogo do galo ficou em terceiro, e os segmentos de clientes nunca tiveram classificação."
+              ]
+            },
+            {
+              "title": "Xadrez",
+              "body": [
+                "Este é o meu preferido. Foi um desafio a meu pedido, e o enunciado começa com \"You asked for it so… there we go\".",
+                "O agente avalia uma posição com 498 features, e a regra era que os pesos tinham de começar a zero e ser aprendidos em jogos contra si próprio. O meu treinou cerca de 7 horas, ao longo de 49.994 jogos. No fim, dava a um cavalo o valor de uns quatro peões e a uma dama o de quase treze, sem ninguém lhe ter dito quanto valiam.",
+                "A pesquisa do próprio torneio só vê duas jogadas à frente, uma de cada lado. Isso não chega para ver forks nem recapturas longas: se uma troca tiver quatro capturas, deixa de contar a meio. Nada nas regras impedia a função de avaliação de pesquisar também, e o professor confirmou que se podia, por isso a minha faz uma pesquisa mais funda, até 1,8 segundos por jogada. No torneio da turma fez 96 jogos: 95 vitórias, 1 empate e nenhuma derrota. Também se aguenta contra o Stockfish limitado a 2400."
+              ]
+            },
+            {
+              "title": "Por milissegundos",
+              "body": [
+                "No desafio dos labirintos, todas as soluções corretas encontram um caminho igualmente bom, por isso quem decide é a velocidade. Entrar numa célula custa o mesmo de qualquer lado, logo a primeira vez que a pesquisa chega a uma célula já é a forma mais barata de lá chegar, e nunca é preciso voltar a verificá-la. O agente também escolhe uma de três pesquisas consoante o mapa. É cerca de 40 vezes mais rápido do que um Dijkstra normal, e ganhou com 1,20 ms para todos os mapas, contra 1,28 ms do segundo lugar.",
+                "Nos horários a diferença foi maior. Sete grupos encontraram o melhor horário possível em todos os casos, e o meu fê-lo em 50,6 ms, contra 228 ms do seguinte. Foi desse solver que nasceram os horários do StudyMatch. No job shop scheduling, todos tinham 2 segundos para ordenar o trabalho de um conjunto de máquinas, e o meu ganhou por 0,16 pontos: 19,27% acima do limite inferior, contra 19,43%."
+              ]
+            },
+            {
+              "title": "Comprar casas",
+              "body": [
+                "O House Investor tinha duas partes: treinar um modelo que prevê quanto valem casas na Califórnia, e depois usá-lo para gastar um orçamento numa lista de casas à venda. Comprar tudo o que parece barato dá prejuízo, apesar de parecer boa ideia. As melhores pechinchas da lista são quase sempre as casas em que o modelo se enganou.",
+                "Por isso, o meu também prevê quanto é provável que se engane em cada casa, e quanto menos certeza tem, mais confia no preço pedido. Ganhou com um retorno médio de 12,90%, contra 10,00% do segundo lugar e 7,68% do terceiro."
+              ]
+            },
+            {
+              "title": "Os que escaparam",
+              "body": [
+                "O Travelling Salesman foi o primeiro desafio, e empatámos em primeiro apesar de o meu solver ter passado o limite de 8 segundos. Reescrevi-o depois. Em mapas de 75 cidades passou de 37,6 segundos para 0,21, e os percursos ficaram ligeiramente mais curtos.",
+                "No jogo do galo ficámos a seis pontos do vencedor. Quando o meu agente provava que uma posição estava perdida, deixava de procurar a vitória e só tentava aguentar, mesmo contra adversários que o teriam deixado voltar ao jogo. Com mais duas vitórias tínhamos empatado em primeiro."
+              ]
+            },
+            {
+              "title": "Como foi feito",
+              "stack": true,
+              "body": [
+                "É tudo em Python, e a maioria dos agentes só usa a biblioteca standard. Os dois desafios de machine learning usam NumPy, pandas e scikit-learn, e o xadrez usa NumPy e python-chess.",
+                "Nunca sabíamos o que os outros grupos iam entregar, por isso quase todas as semanas tiveram os seus próprios adversários de teste, geradores de problemas e benchmarks, e as versões foram sempre comparadas nos mesmos casos. Para os horários, calculei também a melhor resposta possível de 3.253 casos de teste com o OR-Tools, e o solver chegou a todas. Dá para jogar contra os agentes do jogo do galo e do xadrez no terminal, diretamente do repositório."
+              ]
+            }
+          ],
+          "layers": {
+            "Python": "Todos os agentes, e os benchmarks e adversários de teste à volta deles.",
+            "NumPy": "As contas por trás das features do xadrez e dos desafios de machine learning.",
+            "pandas": "As tabelas de casas e de clientes.",
+            "scikit-learn": "Os modelos que preveem o preço das casas e quanta certeza ter nele."
+          }
+        }
+      },
+      "android-apps": {
+        "line": "O Student Hub e mais três apps Android",
+        "description": "Quatro apps Android da cadeira de Laboratório de Aplicações Móveis, escritas em Java. A maior é o Student Hub, com horário, meteorologia em direto, notas e um mapa do campus que sabe quando chegas.",
+        "case": {
+          "role": "Sozinho",
+          "sections": [
+            {
+              "title": "Quatro apps",
+              "body": [
+                "Fiz estas apps para a cadeira de Laboratório de Aplicações Móveis, entre outubro e dezembro de 2026, no 1.º semestre do 3.º ano. Estão escritas em Java com o Android SDK. O Student Hub é a principal e foi crescendo ao longo do semestre. As outras são uma calculadora, um catálogo de desportos e a Marcas, o exame prático, que tinha de ser feito em 90 minutos."
+              ]
+            },
+            {
+              "title": "Student Hub",
+              "body": [
+                "O Student Hub é uma app para estudantes da UPT, a minha universidade. O que gosto nele é que passa por um pouco de tudo o que uma app Android precisa, num só sítio: threads, rede, armazenamento e sensores.",
+                "O horário sincroniza em segundo plano. A meteorologia vem em direto do Open-Meteo, com um aviso quando o telemóvel fica offline, e um explorador mostra a previsão por semana e por hora e compara Porto, Lisboa e Faro. As notas ficam guardadas em SQLite e podem ser exportadas para JSON e importadas de volta.",
+                "O mapa do campus segue a tua localização. Quando chegas a menos de 150 metros da UPT, o telemóvel vibra e dá-te as boas-vindas ao campus, e abaná-lo traz o mapa de volta para lá. Há também um touch lab que reconhece toques, toques longos, arrastos, flings e pinches."
+              ]
+            },
+            {
+              "title": "A main thread",
+              "body": [
+                "A parte mais interessante foi ter de gerir as threads eu próprio. Em JavaScript, chamo uma função async e o resto fica praticamente feito. Em Android, só a main thread pode mexer no ecrã, e não pode ser ela a ficar à espera da rede. Por isso o trabalho vai para outra thread, e sou eu que tenho de devolver o resultado à principal para ele aparecer.",
+                "O Student Hub tem um teste feito de propósito para se ver a diferença. Começas a sincronizar o horário e vais carregando num botão \"Tap me\": o contador continua a subir, porque a sincronização corre na sua própria thread. Depois, o \"Block UI\", no menu, faz da maneira errada: prende a main thread durante 6 segundos, e a app fica congelada até acabar."
+              ]
+            },
+            {
+              "title": "As outras três",
+              "body": [
+                "A calculadora foi a primeira. Tem um histórico em que podes desfazer e refazer, e um layout próprio na horizontal.",
+                "A Sports é um catálogo guardado em SQLite. Podes acrescentar desportos, ordená-los por nome ou por visualizações, tocar duas vezes numa imagem para pôr um gosto e ver num mapa onde os praticar no Porto. Cada um também verifica a meteorologia e diz se está bom dia para jogar ao ar livre. A Marcas é uma fila de logótipos para percorrer, e conta quantas vezes cada um foi aberto."
+              ]
+            },
+            {
+              "title": "Como foi feito",
+              "stack": true,
+              "body": [
+                "Os layouts são em XML, e os ecrãs maiores guardam os dados num ViewModel, por isso rodar o telemóvel não os perde nem recomeça o download. O mapa é o OpenStreetMap através do osmdroid, que não precisa de chave de API. Corre tudo em Android 7.0 ou mais recente."
+              ]
+            }
+          ],
+          "layers": {
+            "Java": "A linguagem das quatro apps.",
+            "Android SDK": "Os ecrãs, as threads, os sensores e a localização.",
+            "SQLite": "As notas, os desportos e as marcas, guardados no telemóvel.",
+            "osmdroid": "O mapa do campus, desenhado a partir do OpenStreetMap."
+          }
+        }
+      },
+      "minigames": {
+        "line": "11 mini jogos, 90 minutos cada",
+        "description": "Uma coleção de 11 mini jogos feitos em Unity, cada um em 90 minutos: uma corrida de karts, um banco para defender, uma batalha por turnos, ténis de mesa e mais. Abrem todos a partir de um só menu.",
+        "case": {
+          "role": "Sozinho: design, código, modelos",
+          "sections": [
+            {
+              "title": "90 minutos cada",
+              "body": [
+                "Em julho de 2026 dei-me um desafio: fazer um jogo em 90 minutos, sem internet, e depois fazer outro. Cinco dias depois tinha onze.",
+                "Escolhi jogos com pouco em comum, porque cada um me ensina uma coisa diferente: physics num, inimigos que encontram o caminho sozinhos noutro, turnos, voltas, tiros. O Air Combat podia ter sido mais um jogo 2D com coisas a cair do céu, mas o Fruits já era isso, por isso fi-lo em 3D, por diversão.",
+                "A maior parte usa formas básicas. Em 90 minutos, o tempo vai para as mecânicas."
+              ]
+            },
+            {
+              "title": "Os onze jogos",
+              "body": [
+                "Alguns percebem-se em segundos. No Fruits apanhas maçãs e saltas por cima de pneus, no Robots tens de chegar a uma porta antes que o robô vermelho vá contra ti, e o Table Tennis joga-se até aos cinco pontos. O Karts são três voltas contra três adversários. No Air Combat abates OVNIs antes que um chegue ao chão.",
+                "Outros têm mais passos. No Saboteur procuras duas chaves às escuras, plantas uma bomba e tens dez segundos para sair. No Mob House encontras uma arma e uma chave sem que os guardas te vejam primeiro. O Assault manda-te ao telhado de um armazém buscar balas, para rebentares a porta a tiro e entrares. O Turn Battle são três peças contra três num tabuleiro de xadrez, com uma ordem de turnos aleatória. No Stealth, o último que fiz, vês de cima um edifício com quatro guardas e tens de encontrar uma chave, roubar um documento e sair."
+              ]
+            },
+            {
+              "title": "Far West Bank",
+              "body": [
+                "É o que mais me diverte. Há portas de todos os lados, e a cada três segundos alguém entra por uma delas. Disparas sobre os ladrões e deixas os clientes depositar o dinheiro até teres 1000 dólares.",
+                "Funciona porque nunca podes ficar parado. Estás sempre a andar e a virar-te para descobrir que porta abriu, e depois tens dois segundos para ver quem é e decidir. Um ladrão leva todo o dinheiro que tens até ali, e acertar num cliente acaba o jogo."
+              ]
+            },
+            {
+              "title": "Como foi feito",
+              "stack": true,
+              "body": [
+                "Os karts adversários, os guardas do Assault e do Stealth e as peças do Turn Battle encontram o caminho com o NavMesh do Unity. A mira é feita com raycasts, e é também assim que os guardas do Mob House e do Stealth te veem. Os do Stealth alternam entre três estados: patrulham, perseguem-te quando te veem e param para disparar quando estão perto. No Karts, a tua posição na corrida é calculada em direto, ordenando os quatro karts por volta, depois por checkpoint e depois pela distância ao seguinte.",
+                "Fiz todos os modelos 3D no Blender: o avião, os karts, os robôs, as armas, até às portas e às chaves."
+              ]
+            },
+            {
+              "title": "Um só menu",
+              "body": [
+                "Os jogos começaram separados, por isso juntei-os num menu que passa um clip de cada um e mostra os controlos. O Esc traz-te de volta.",
+                "Juntá-los também quer dizer que um jogo não pode estragar o seguinte. O Far West Bank torna a gravidade cerca de quatro vezes mais forte e repõe-na quando o jogo acaba. Mas o Esc deixa-te sair a meio, por isso o menu também a repõe, senão o jogo seguinte ficava muito mais pesado."
+              ]
+            }
+          ],
+          "layers": {
+            "Unity": "Physics, o NavMesh, as portas animadas e o menu.",
+            "C#": "Mais de 70 scripts, com uma pasta para cada jogo.",
+            "Blender": "Todos os modelos 3D dos onze jogos."
           }
         }
       },
@@ -497,6 +724,13 @@
                 "Da primeira vez que o abri no iPhone, todas as secções escuras estavam desbotadas, num ciano pálido. No computador estava tudo bem, até no motor do Safari. A culpa era do canvas que desenha as curvas de nível, que cobre a página toda. Entre as linhas, desenhava a cor das linhas com opacidade zero. Os outros browsers tratavam isso como invisível, mas o Safari no iPhone somava a cor na mesma, e o ciano pálido espalhava-se por tudo. Agora os canvases guardam cada cor já multiplicada pela sua opacidade (alpha pré-multiplicado), por isso opacidade zero quer dizer cor nenhuma. Essa correção pôs as imagens dos projetos a preto no Safari, por isso o canvas que desenha a tinta continua a funcionar da forma antiga.",
                 "Percorrer todas as páginas só com o teclado encontrou um pior: no computador, o Tab não chegava a nada depois das Ferramentas. As animações que revelam as coisas quando fazes scroll escondiam-nas de uma forma que também as punha fora do alcance do Tab, por isso agora só as fazem aparecer aos poucos. Só a tablatura de guitarra tinha mais de 60 paragens de Tab; agora tem uma, e as setas passam de nota em nota. O Lighthouse dá 100 de acessibilidade em todas as páginas exceto a inicial, onde as palavras esbatidas da frase de abertura estão esbatidas de propósito."
               ]
+            },
+            {
+              "title": "Sempre a mudar",
+              "body": [
+                "O Next.js e o React eram novos para mim na primeira versão, e o site continua a ser feito com eles. Nesta, a novidade foi o WebGL e o GSAP.",
+                "Este site não tem uma versão final. É como a minha configuração do Neovim: estou sempre a mexer-lhe, e não tenciono parar."
+              ]
             }
           ],
           "layers": {
@@ -636,7 +870,8 @@
       "styling": "Style",
       "library": "Biblioteca",
       "method": "Método",
-      "interface": "Interface"
+      "interface": "Interface",
+      "quality": "Qualidade"
     },
     "archive": {
       "intro": "Tudo o que construí, do meu primeiro programa em Python ao trabalho que faço agora.",

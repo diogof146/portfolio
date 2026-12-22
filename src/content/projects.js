@@ -1,11 +1,15 @@
 import feLoopImage from "./images/fe-loop.webp"
+import studymatchLoopImage from "./images/studymatch-loop.webp"
 import wanoLoopImage from "./images/wano-loop.webp"
+import aiLoopImage from "./images/ai-loop.webp"
+import androidLoopImage from "./images/android-loop.webp"
+import minigamesLoopImage from "./images/minigames-loop.webp"
 import nvimLoopImage from "./images/nvim-loop.webp"
 import accLoopImage from "./images/acc-loop.webp"
 import pepeLoopImage from "./images/pepe-loop.webp"
 import dotfilesImage from "./images/dotfiles.webp"
 import vivreLoopImage from "./images/vivre-loop.webp"
-import portfolioImage from "./images/portfolio.webp"
+import portfolioLoopImage from "./images/portfolio-loop.webp"
 import riffheroImage from "./images/riffhero.webp"
 import farmersmarketImage from "./images/farmersmarket.webp"
 import fbsimImage from "./images/fbsim.webp"
@@ -28,6 +32,18 @@ export const projects = [
     command: "forsakenelegy",
   },
   {
+    slug: "studymatch",
+    title: "StudyMatch",
+    kind: "backend",
+    year: 2026,
+    stack: ["Java", "Spring Boot", "PostgreSQL", "Spring Security", "React", "TypeScript", "three.js", "SonarQube"],
+    image: studymatchLoopImage,
+    loop: "/videos/loops/studymatch.mp4",
+    video: { src: "/videos/studymatch.mp4", poster: "/videos/studymatch.webp" },
+    github: "https://github.com/Cipher-Pol-UPT/StudyMatch",
+    command: "studymatch",
+  },
+  {
     slug: "wano-university",
     title: "Wano University",
     kind: "web",
@@ -41,6 +57,45 @@ export const projects = [
     command: "wano",
   },
   {
+    slug: "ai-challenges",
+    title: "AI Challenges",
+    kind: "ai",
+    year: 2026,
+    stack: ["Python", "NumPy", "pandas", "scikit-learn"],
+    image: aiLoopImage,
+    loop: "/videos/loops/ai.mp4",
+    video: { src: "/videos/ai.mp4", poster: "/videos/ai.webp" },
+    github: "https://github.com/diogof146/AI-Challenges",
+    command: "ai",
+  },
+  {
+    slug: "android-apps",
+    title: "Android Apps",
+    kind: "app",
+    year: 2026,
+    stack: ["Java", "Android SDK", "SQLite", "osmdroid"],
+    image: androidLoopImage,
+    loop: "/videos/loops/android.mp4",
+    video: { src: "/videos/android.mp4", poster: "/videos/android.webp" },
+    github: "https://github.com/diogof146/android-apps",
+    command: "android",
+  },
+  {
+    slug: "minigames",
+    title: "MiniGames",
+    kind: "game",
+    year: 2026,
+    stack: ["Unity", "C#", "Blender"],
+    image: minigamesLoopImage,
+    loop: "/videos/loops/minigames.mp4",
+    video: { src: "/videos/minigames.mp4", poster: "/videos/minigames.webp" },
+    github: "https://github.com/diogof146/unity-minigames",
+    live: "https://diogof146.itch.io/minigames",
+    itchId: 5710197,
+    platforms: ["windows", "mac", "linux"],
+    command: "minigames",
+  },
+  {
     slug: "nvim-config",
     title: "Neovim Configuration",
     kind: "tools",
@@ -48,6 +103,7 @@ export const projects = [
     stack: ["Lua", "Neovim", "Unix"],
     image: nvimLoopImage,
     loop: "/videos/loops/nvim.mp4",
+    video: { src: "/videos/nvim.mp4", poster: "/videos/nvim.webp" },
     github: "https://github.com/diogof146/nvim-config",
     command: "nvim",
   },
@@ -105,7 +161,9 @@ export const projects = [
     kind: "web",
     year: 2026,
     stack: ["Next.js", "React", "GSAP", "WebGL"],
-    image: portfolioImage,
+    image: portfolioLoopImage,
+    loop: "/videos/loops/portfolio.mp4",
+    video: { src: "/videos/portfolio.mp4", poster: "/videos/portfolio.webp" },
     github: "https://github.com/diogof146/portfolio",
     command: "portfolio",
   },
@@ -155,11 +213,11 @@ export const projects = [
 
 export const featured = [
   "forsaken-elegy",
+  "studymatch",
   "wano-university",
   "nvim-config",
   "vivre-bar",
   "pepe-tours",
-  "animal-care-centre",
 ]
 
 export function findProject(slug) {

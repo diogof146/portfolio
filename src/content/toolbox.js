@@ -2,7 +2,7 @@ export const toolbox = [
   {
     id: "backend",
     tools: ["Java", "Spring Boot", "Spring Security", "PostgreSQL", "MySQL", "Node.js", "Express", "Python", "C"],
-    projects: ["animal-care-centre", "farmers-market", "wano-university"],
+    projects: ["studymatch", "animal-care-centre", "farmers-market", "wano-university"],
   },
   {
     id: "frontend",
@@ -12,12 +12,12 @@ export const toolbox = [
   {
     id: "games",
     tools: ["Unity", "C#", "Blender", "FXGL", "Pygame"],
-    projects: ["forsaken-elegy", "riff-hero", "fbsim"],
+    projects: ["forsaken-elegy", "minigames", "riff-hero", "fbsim"],
   },
   {
     id: "apps",
-    tools: ["Swift", "AppKit", "JavaFX"],
-    projects: ["vivre-bar", "farmers-market"],
+    tools: ["Swift", "AppKit", "Android SDK", "JavaFX"],
+    projects: ["vivre-bar", "android-apps", "farmers-market"],
   },
   {
     id: "tools",
