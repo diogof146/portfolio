@@ -15,7 +15,7 @@ export default function TopButton({ label, className }) {
   }
 
   return (
-    <button type="button" className={className} onClick={toTop} aria-label={label} data-cursor={label}>
+    <button type="button" data-tap className={className} onClick={toTop} aria-label={label} data-cursor={label}>
       <ArrowUp size={16} aria-hidden="true" />
     </button>
   )

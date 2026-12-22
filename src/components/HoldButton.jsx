@@ -1,6 +1,7 @@
 "use client"
 
 import { useHold } from "@/components/Exposure"
+import { House } from "lucide-react"
 import s from "./HoldButton.module.css"
 
 function centreOf(element) {
@@ -67,7 +68,8 @@ export default function HoldButton({ text, fromHome = false, compact = false, cl
         <circle className={s.track} cx="15" cy="15" r="13" />
         <circle className={s.fill} cx="15" cy="15" r="13" />
       </svg>
-      {label}
+      {!fromHome && <House className={s.house} size={13} aria-hidden="true" />}
+      <span className={s.label}>{label}</span>
     </button>
   )
 }

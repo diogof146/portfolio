@@ -15,7 +15,25 @@
 
 @media (max-width: 767px) {
   .floating {
+    position: absolute;
+    top: 72px;
+    right: var(--pad);
+    bottom: auto;
+    transition: none;
+  }
+
+  .floating[data-compact="true"] {
+    position: fixed;
+    top: auto;
     right: 12px;
     bottom: calc(12px + env(safe-area-inset-bottom, 0px));
+    animation: arrive 0.4s var(--ease);
+  }
+}
+
+@keyframes arrive {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
   }
 }

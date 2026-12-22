@@ -115,7 +115,7 @@ export default function Toolbox({ title, text, groups }) {
                     <p className={"mono " + s.used}>
                       <span className="muted">{text.usedIn}</span>
                       {group.projects.map((project) => (
-                        <Link key={project.href} href={project.href}>
+                        <Link key={project.href} href={project.href} data-tap>
                           {project.title}
                         </Link>
                       ))}

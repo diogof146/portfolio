@@ -11,7 +11,7 @@ export default function Socials({ size = 17, terminal = null }) {
       {links.map((link) => {
         const Icon = ICONS[link.name]
         return (
-          <a key={link.name} href={link.url} target="_blank" rel="noreferrer" aria-label={link.name}>
+          <a key={link.name} href={link.url} target="_blank" rel="noreferrer" data-tap aria-label={link.name}>
             <Icon size={size} aria-hidden="true" />
           </a>
         )

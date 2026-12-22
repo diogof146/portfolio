@@ -26,9 +26,9 @@ export default async function SiteFooter({ lang, text, nav, className }) {
         <Socials size={16} terminal={text.terminal} />
       </div>
       <nav className={s.pages} aria-label={text.pages}>
-        <Link href={pathFor(lang, "/")}>{nav.home}</Link>
-        <Link href={pathFor(lang, "/projects")}>{nav.projects}</Link>
-        <Link href={pathFor(lang, "/about")}>{nav.about}</Link>
+        <Link href={pathFor(lang, "/")} data-tap>{nav.home}</Link>
+        <Link href={pathFor(lang, "/projects")} data-tap>{nav.projects}</Link>
+        <Link href={pathFor(lang, "/about")} data-tap>{nav.about}</Link>
       </nav>
       <span className={s.end}>
         {likes !== null && <LikeButton initialCount={likes} label={text.like} />}

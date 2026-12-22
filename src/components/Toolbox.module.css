@@ -132,6 +132,12 @@
   gap: 6px 18px;
 }
 
+@media (pointer: coarse) {
+  .used {
+    row-gap: 20px;
+  }
+}
+
 .used a {
   text-decoration: underline;
   text-underline-offset: 3px;

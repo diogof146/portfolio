@@ -16,7 +16,7 @@ export default function LikeButton({ initialCount, label }) {
   }
 
   return (
-    <button type="button" onClick={like} aria-label={label + " · " + count} data-cursor={label}>
+    <button type="button" data-tap onClick={like} aria-label={label + " · " + count} data-cursor={label}>
       <Heart size={15} aria-hidden="true" /> {count}
     </button>
   )

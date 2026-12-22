@@ -11,6 +11,7 @@ import Socials from "@/components/Socials"
 import HoldButton from "@/components/HoldButton"
 import LanguageSwitch from "@/components/LanguageSwitch"
 import InkWell from "@/components/InkWell"
+import { shownIn } from "@/motion/shown"
 import { INK_DROPS } from "@/motion/themes"
 import s from "./Panel.module.css"
 
@@ -26,17 +27,20 @@ export default function Panel({ lang, text, hold, name, role, status, place, lan
 
   const [active, setActive] = useState(0)
   const [barShown, setBarShown] = useState(false)
-  const [footerShown, setFooterShown] = useState(false)
+  const [endShown, setEndShown] = useState(false)
   const [menuOpen, setMenuOpen] = useState(false)
 
   useEffect(function () {
+    const visible = new Set()
     const observer = new IntersectionObserver(function (entries) {
       for (const entry of entries) {
-        setFooterShown(entry.isIntersecting)
+        if (entry.isIntersecting) visible.add(entry.target)
+        else visible.delete(entry.target)
       }
+      setEndShown(visible.size > 0)
     })
-    for (const footer of document.querySelectorAll("footer")) {
-      observer.observe(footer)
+    for (const element of shownIn(document, "footer, #contact form")) {
+      observer.observe(element)
     }
     return function () {
       observer.disconnect()
@@ -201,7 +205,7 @@ export default function Panel({ lang, text, hold, name, role, status, place, lan
     setMenuOpen(!menuOpen)
   }
 
-  const barVisible = barShown && !footerShown
+  const barVisible = barShown && !endShown
   let barClass = s.bar
   if (barVisible) barClass = s.bar + " " + s.barShown
   let sheetClass = s.sheet

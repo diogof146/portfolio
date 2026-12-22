@@ -9,7 +9,7 @@ export default function TerminalButton({ label, size = 17 }) {
   }
 
   return (
-    <button type="button" onClick={open} aria-label={label} data-cursor={label}>
+    <button type="button" data-tap onClick={open} aria-label={label} data-cursor={label}>
       <SquareTerminal size={size} aria-hidden="true" />
     </button>
   )

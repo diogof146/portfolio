@@ -1,4 +1,5 @@
 .button {
+  position: relative;
   display: inline-flex;
   justify-self: start;
   align-items: center;
@@ -16,6 +17,14 @@
 
 .button:hover {
   background: rgba(0, 174, 239, 0.12);
+}
+
+.house {
+  display: none;
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
 }
 
 .ring {
@@ -40,4 +49,16 @@
   stroke-dashoffset: calc(81.68px * (1 - var(--hold, 0)));
   transform: rotate(-90deg);
   transform-origin: 15px 15px;
+}
+
+:global([data-compact="true"]) > .button {
+  padding: 8px;
+}
+
+:global([data-compact="true"]) .label {
+  display: none;
+}
+
+:global([data-compact="true"]) .house {
+  display: block;
 }

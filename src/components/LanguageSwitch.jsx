@@ -9,7 +9,7 @@ export default function LanguageSwitch({ lang, label }) {
   return (
     <span role="group" aria-label={label}>
       {languages.map((code) => (
-        <a key={code} href={addLanguage(code, page)} hrefLang={code} aria-current={code === lang}>
+        <a key={code} data-tap href={addLanguage(code, page)} hrefLang={code} aria-current={code === lang}>
           {code.toUpperCase()}
         </a>
       ))}
