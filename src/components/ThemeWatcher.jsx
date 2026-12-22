@@ -52,7 +52,11 @@ export default function ThemeWatcher() {
         window.dispatchEvent(new CustomEvent("themechange", { detail: name }))
       }
 
-      for (const el of shownIn(document, "[data-theme]")) {
+      const sections = shownIn(document, "[data-theme]")
+      const background = getComputedStyle(document.documentElement).getPropertyValue("--bg").trim()
+      if (sections.length === 0 && background !== THEMES.paper["--bg"]) applyTheme("paper")
+
+      for (const el of sections) {
         ScrollTrigger.create({
           trigger: el,
           start: "top 60%",

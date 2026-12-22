@@ -1,10 +1,18 @@
 {
   "en": {
-    "title": "Page not found",
-    "back": "Back home"
+    "title": "Off the map",
+    "lead": "This page doesn't exist, or it moved without telling anyone.",
+    "error": "no such file or directory",
+    "back": "Back home",
+    "projects": "All projects",
+    "terminal": "Open the terminal"
   },
   "pt": {
-    "title": "Página não encontrada",
-    "back": "Voltar ao início"
+    "title": "Fora do mapa",
+    "lead": "Esta página não existe, ou mudou de sítio sem avisar ninguém.",
+    "error": "no such file or directory",
+    "back": "Voltar ao início",
+    "projects": "Todos os projetos",
+    "terminal": "Abrir o terminal"
   }
 }

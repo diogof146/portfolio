@@ -165,11 +165,11 @@ function livingLines(element, look) {
   }
 }
 
-export default function ContourLines() {
+export default function ContourLines({ theme = "paper" }) {
   const canvas = useRef(null)
 
   useEffect(function () {
-    const look = { r: CONTOURS.paper.r, g: CONTOURS.paper.g, b: CONTOURS.paper.b, alpha: CONTOURS.paper.alpha }
+    const look = { ...CONTOURS[theme] }
     function onTheme(event) {
       const next = CONTOURS[event.detail]
       if (!next) return
@@ -186,7 +186,7 @@ export default function ContourLines() {
       gsap.killTweensOf(look)
       window.removeEventListener("themechange", onTheme)
     }
-  }, [])
+  }, [theme])
 
   return <canvas ref={canvas} className={s.lines} aria-hidden="true" />
 }
